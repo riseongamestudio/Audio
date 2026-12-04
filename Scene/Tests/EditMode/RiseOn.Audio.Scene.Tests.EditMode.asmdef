@@ -1,0 +1,33 @@
+{
+  "name": "RiseOn.Audio.Scene.Tests.EditMode",
+  "rootNamespace": "RiseOn.Audio.Scene.Tests.EditMode",
+  "references": [
+    "RiseOn.Audio.Scene",
+    "RiseOn.Audio.Scene.Editor",
+    "RiseOn.Audio",
+    "RiseOn.Audio.Editor",
+    "RiseOn.Scene.Core",
+    "RiseOn.Scene.Editor",
+    "RiseOn.Serializables",
+    "RiseOn.Utils.Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Sirenix.OdinInspector.Editor.dll",
+    "Sirenix.OdinInspector.Attributes.dll",
+    "Sirenix.Utilities.Editor.dll",
+    "Sirenix.Utilities.dll"
+  ]
+}

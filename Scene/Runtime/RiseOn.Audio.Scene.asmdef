@@ -1,0 +1,13 @@
+{
+  "name": "RiseOn.Audio.Scene",
+  "rootNamespace": "RiseOn.Audio.Scene",
+  "references": [
+    "RiseOn.Audio",
+    "RiseOn.Scene.Core",
+    "RiseOn.Serializables",
+    "RiseOn.Scene"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "RiseOn.Audio.Scene.Editor",
+  "rootNamespace": "RiseOn.Audio.Scene.Editor",
+  "references": [
+    "RiseOn.Audio.Scene",
+    "RiseOn.Audio",
+    "RiseOn.Audio.Editor",
+    "RiseOn.Scene.Core",
+    "RiseOn.Scene.Editor",
+    "RiseOn.Utils.Editor",
+    "RiseOn.Utils",
+    "RiseOn.Serializables"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

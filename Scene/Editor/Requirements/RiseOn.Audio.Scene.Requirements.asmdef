@@ -1,0 +1,11 @@
+{
+  "name": "RiseOn.Audio.Scene.Requirements",
+  "rootNamespace": "RiseOn.Audio.Scene.Requirements",
+  "references": [],
+  "defineConstraints": [],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}
