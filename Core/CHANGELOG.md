@@ -4,6 +4,8 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Thêm
 
 - Lập trình viên dùng AudioSdk và AudioBootStep để khởi động rõ ràng, phát SFX 2D theo pool 6→12, cooldown theo resource, overflow DropNew/StealOldest và delay cancellable.

@@ -26,7 +26,7 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 
 ## Cài đặt
 
-Người phát hành dùng khai báo version sau khi package đã được phát hành; checkout hiện tại dùng đường dẫn local ở đoạn kế tiếp.
+Lập trình viên cài package từ registry bằng khai báo version dưới đây.
 
 <!-- riseon:self-install -->
 ```json
