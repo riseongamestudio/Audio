@@ -18,8 +18,8 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 |---|---|
 | Unity | 6000.3; validator ARC kiểm schema Unity 6.3 |
 | Odin Inspector | Cần cho mọi assembly RiseOn; cung cấp Inspector options |
-| Utils / Utils Pause | 4.1.0 / 1.0.0; Editor controls, CodeRename và seam pause |
-| Bootstrapper | 1.0.0; đường boot duy nhất của Audio |
+| Utils / Utils Pause | 5.0.0 / 1.0.0; Editor controls, CodeRename và seam pause |
+| Bootstrapper | 2.0.0; đường boot duy nhất của Audio |
 | Serializables | 2.3.0; EnumMap và `SerNullable<T>` với drawer nullable |
 | LitMotion | 2.0.2; fade tuyến tính trên dispatcher riêng dùng delta unscaled |
 | Debug, tùy chọn | Package `com.riseon.debug`; khi có, assembly lệnh Audio chỉ bật ở Editor hoặc `DEBUG_TOOLS` |
@@ -30,7 +30,7 @@ Lập trình viên cài package từ registry bằng khai báo version dưới �
 
 <!-- riseon:self-install -->
 ```json
-{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"1.0.0"}}
+{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"1.1.0"}}
 ```
 <!-- /riseon:self-install -->
 

@@ -18,14 +18,14 @@ Lập trình viên Unity dùng `com.riseon.audio.scene` để chọn nhạc nề
 |---|---|
 | Unity | 6000.3 |
 | Odin Inspector | Mọi assembly RiseOn yêu cầu Odin; Inspector và settings dùng drawer chung |
-| RiseOn Audio | bản local cùng repo; nhạc nền, default MusicKey/None, stack nhạc và API dọn preview theo owner |
+| RiseOn Audio | 1.1.0; nhạc nền, default MusicKey/None, stack nhạc và API dọn preview theo owner |
 | RiseOn Scene (`com.riseon.scene`) | 1.0.0; SceneId, Current và điều hướng scene |
-| RiseOn Utils (`com.riseon.utils`) | 4.1.0; Editor controls, Undo và deferred save |
+| RiseOn Utils (`com.riseon.utils`) | 5.0.0; Editor controls, Undo và deferred save |
 | Serializables (`com.riseon.serializables`) | 2.3.0; Gain tùy chọn của Music |
 
 ## Cài đặt
 
-Lập trình viên đang phát triển thêm `"com.riseon.audio.scene":"file:D:/Unity/Projects/Audio/Scene"` vào dependencies của `Packages/manifest.json`. Lập trình viên dùng Git có thể cài `https://github.com/riseongamestudio/Audio.git?path=/Scene`; Audio dùng bản local cùng repo vì adapter cần API Editor AudioPreviewOwner chưa phát hành; các dependency còn lại dùng version trong package.json. Người phát hành đổi dependency Audio sang version phát hành chứa API này.
+Lập trình viên phát triển local thêm `"com.riseon.audio.scene":"file:D:/Unity/Projects/Audio/Scene"` vào dependencies của `Packages/manifest.json`. Lập trình viên dùng Git có thể cài `https://github.com/riseongamestudio/Audio.git?path=/Scene`; các dependency lấy từ registry theo package.json, gồm Audio 1.1.0 có API Editor AudioPreviewOwner.
 
 Lập trình viên khai registry cho các dependency:
 
@@ -35,7 +35,7 @@ Lập trình viên khai registry cho các dependency:
 
 Lập trình viên giữ nguyên các dependency và registry khác trong manifest hiện có. Lập trình viên cài Odin từ Asset Store vì UPM không tự tải Odin.
 
-Người bảo trì dùng mục khai báo version sau khi chuẩn bị phát hành; bản triển khai hiện tại cài qua local/Git ở trên.
+Lập trình viên cài từ registry thêm khai báo version sau vào dependencies của manifest:
 
 <!-- riseon:self-install -->
 ```json

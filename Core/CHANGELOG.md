@@ -4,6 +4,12 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
+### Nâng cấp
+
+- Cài Utils 5.0.0 và Bootstrapper 2.0.0 từ registry RiseOn; lời gọi AudioSdk, key âm thanh và dữ liệu Audio giữ nguyên.
+
 ### Thêm
 
 - Người viết adapter Editor dùng AudioPreviewOwner.Bind khi vẽ drawer và Stop khi rời trang để dọn đúng preview của trang, kể cả khi Project Settings window vẫn còn mở.

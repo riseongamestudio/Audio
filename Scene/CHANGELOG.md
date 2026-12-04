@@ -4,6 +4,8 @@ Người tích hợp đọc file này để biết hành vi của `com.riseon.au
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
 ### Thêm
 
 - Lập trình viên ánh xạ SceneId → Music tại Project Settings > RiseOn > Audio > Scene; default MusicKey/None của Audio áp dụng cho scene không có dòng.
@@ -20,4 +22,4 @@ Người tích hợp đọc file này để biết hành vi của `com.riseon.au
 
 ### Yêu cầu tích hợp
 
-- Người tích hợp dùng Audio Core local cùng repo để có AudioPreviewOwner; người phát hành thay dependency file: bằng version Audio chứa API Editor này. Package version giữ 1.0.0 trong worktree chưa phát hành.
+- Cài Audio 1.1.0, Scene 1.0.0, Utils 5.0.0 và Serializables 2.3.0 từ registry RiseOn; không cần dependency Audio local.
