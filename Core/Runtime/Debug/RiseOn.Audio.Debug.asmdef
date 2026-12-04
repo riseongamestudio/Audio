@@ -1,0 +1,21 @@
+{
+  "name": "RiseOn.Audio.Debug",
+  "rootNamespace": "RiseOn.Audio.Debug",
+  "references": [
+    "RiseOn.Audio",
+    "RiseOn.Debug",
+    "RiseOn.Debug.Tools"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "AUDIO_SUPPORT_DEBUG",
+    "UNITY_EDITOR || DEBUG_TOOLS"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.debug",
+      "expression": "",
+      "define": "AUDIO_SUPPORT_DEBUG"
+    }
+  ]
+}

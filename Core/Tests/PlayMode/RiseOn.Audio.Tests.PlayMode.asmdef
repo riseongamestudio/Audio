@@ -1,0 +1,21 @@
+{
+  "name": "RiseOn.Audio.Tests.PlayMode",
+  "rootNamespace": "RiseOn.Audio.Tests.PlayMode",
+  "references": [
+    "RiseOn.Audio",
+    "RiseOn.Utils.Pause",
+    "RiseOn.Serializables",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Bootstrapper.Testing",
+    "RiseOn.Audio.Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "includePlatforms": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
