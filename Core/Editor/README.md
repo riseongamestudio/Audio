@@ -14,3 +14,5 @@ Lập trình viên chuyển field key sang resource dùng **RiseOn > Audio > Mig
 
 
 Người dùng runtime preview nhận AlreadyPlaying khi Loop của game đã tồn tại; preview không nhận quyền sở hữu handle đó và Stop/đóng preview không dừng Loop của game.
+
+Người viết adapter Editor tạo một AudioPreviewOwner cho trang, dùng using (owner.Bind()) quanh phần vẽ drawer và gọi owner.Stop() khi deactivate/reload/quit. Bind chỉ gắn owner cho session mới; Stop chỉ nhả đúng sessions còn thuộc owner, không dừng preview thay thế hoặc cửa sổ khác. Owner dùng lại được khi mở trang lần sau.

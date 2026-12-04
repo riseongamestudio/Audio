@@ -10,6 +10,7 @@ namespace RiseOn.Audio.Editor {
     internal static class AudioPreview {
         private sealed class Session {
             internal EditorWindow window;
+            internal AudioPreviewOwner owner;
             internal GameObject host;
             internal AudioSource source;
             internal SfxHandle sfx;
@@ -50,7 +51,7 @@ namespace RiseOn.Audio.Editor {
         }
         private static Session Create(EditorWindow owner) {
             if (!owner) throw new ArgumentException("Audio preview requires an owning Editor window.");
-            var session = new Session { window = owner, time = EditorApplication.timeSinceStartup, began = EditorApplication.timeSinceStartup };
+            var session = new Session { window = owner, owner = AudioPreviewOwner.current, time = EditorApplication.timeSinceStartup, began = EditorApplication.timeSinceStartup };
             if (!Application.isPlaying) {
                 session.host = new GameObject("Audio preview") { hideFlags = HideFlags.HideAndDontSave };
                 session.source = session.host.AddComponent<AudioSource>(); session.source.playOnAwake = false; session.source.spatialBlend = 0; session.source.ignoreListenerPause = false;
@@ -59,6 +60,9 @@ namespace RiseOn.Audio.Editor {
             sessions.Add(owner.GetInstanceID(), session); return session;
         }
         internal static void Stop(EditorWindow owner) { if (owner) Stop(owner.GetInstanceID()); }
+        internal static void Stop(AudioPreviewOwner owner) {
+            foreach (int id in sessions.Where(pair => ReferenceEquals(pair.Value.owner, owner)).Select(pair => pair.Key).ToArray()) Stop(id);
+        }
         private static void Stop(int id) {
             if (!sessions.Remove(id, out var session)) return;
             session.sfx.Stop(); session.music.Dispose(); session.fade.TryCancel();
