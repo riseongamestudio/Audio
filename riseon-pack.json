@@ -6,6 +6,11 @@
       "name": "com.riseon.audio",
       "path": "Core",
       "namespace": "RiseOn.Audio"
+    },
+    {
+      "name": "com.riseon.audio.scene",
+      "path": "Scene",
+      "namespace": "RiseOn.Audio.Scene"
     }
   ]
 }
