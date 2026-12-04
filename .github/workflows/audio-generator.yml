@@ -1,0 +1,12 @@
+name: Audio analyzer parity
+on: [push, pull_request]
+jobs:
+  analyzer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.408
+      - shell: pwsh
+        run: ./Core/tools~/build-generator.ps1 -Check

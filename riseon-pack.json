@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "repository": "riseongamestudio/Audio",
+  "packages": [
+    {
+      "name": "com.riseon.audio",
+      "path": "Core",
+      "namespace": "RiseOn.Audio"
+    }
+  ]
+}
