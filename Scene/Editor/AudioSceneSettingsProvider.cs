@@ -31,7 +31,7 @@ namespace RiseOn.Audio.Scene.Editor {
         [SettingsProvider]
         private static SettingsProvider Create() {
             return new(Page, SettingsScope.Project) {
-                label = "Scene", guiHandler = _ => Draw(), deactivateHandler = Deactivate,
+                label = "Scene music", guiHandler = _ => Draw(), deactivateHandler = Deactivate,
                 keywords = new[] { "scene", "music", "background", "SceneId", "MusicOverride" }
             };
         }

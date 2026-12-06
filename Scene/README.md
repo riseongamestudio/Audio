@@ -14,18 +14,18 @@ Lập trình viên Unity dùng `com.riseon.audio.scene` để chọn nhạc nề
 
 ## Yêu cầu
 
-| Người cài cần | Phiên bản / mục đích |
-|---|---|
-| Unity | 6000.3 |
-| Odin Inspector | Mọi assembly RiseOn yêu cầu Odin; Inspector và settings dùng drawer chung |
-| RiseOn Audio | 1.1.0; nhạc nền, default MusicKey/None, stack nhạc và API dọn preview theo owner |
-| RiseOn Scene (`com.riseon.scene`) | 1.0.0; SceneId, Current và điều hướng scene |
-| RiseOn Utils (`com.riseon.utils`) | 5.0.0; Editor controls, Undo và deferred save |
-| Serializables (`com.riseon.serializables`) | 2.3.0; Gain tùy chọn của Music |
+| Người cài cần | Phiên bản | Cách có | Dùng cho |
+|---|---|---|---|
+| Unity | 6000.3 | Unity Hub | Scene và audio managed |
+| Odin Inspector | Theo license dự án | Asset Store, cài tay | Gate assembly và drawer settings |
+| com.riseon.audio | 1.1.1 | Registry RiseOn, package.json | Nhạc nền, stack và preview owner |
+| com.riseon.scene | 2.0.0 | Registry RiseOn, package.json | SceneId, Current và điều hướng |
+| com.riseon.utils | 5.1.1 | Registry RiseOn, package.json | Controls, Undo và deferred save |
+| com.riseon.serializables | 2.3.1 | Registry RiseOn, package.json | Gain tùy chọn |
 
 ## Cài đặt
 
-Lập trình viên phát triển local thêm `"com.riseon.audio.scene":"file:D:/Unity/Projects/Audio/Scene"` vào dependencies của `Packages/manifest.json`. Lập trình viên dùng Git có thể cài `https://github.com/riseongamestudio/Audio.git?path=/Scene`; các dependency lấy từ registry theo package.json, gồm Audio 1.1.0 có API Editor AudioPreviewOwner.
+Lập trình viên phát triển local thêm `"com.riseon.audio.scene":"file:D:/Unity/Projects/Audio/Scene"` vào dependencies của `Packages/manifest.json`. Lập trình viên dùng Git có thể cài `https://github.com/riseongamestudio/Audio.git?path=/Scene`; các dependency lấy từ registry theo package.json, gồm Audio 1.1.1 có API Editor AudioPreviewOwner.
 
 Lập trình viên khai registry cho các dependency:
 
@@ -39,19 +39,19 @@ Lập trình viên cài từ registry thêm khai báo version sau vào dependenc
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.audio.scene":"1.0.0"}}
+{"dependencies":{"com.riseon.audio.scene":"1.0.1"}}
 ```
 <!-- /riseon:self-install -->
 
 ## Tổng quan
 
-Lập trình viên mở **Project Settings > RiseOn > Audio > Scene** hoặc **RiseOn/Audio/Scene settings**. Nút **Create scene music table** tạo asset `Assets/RiseOn/Audio/Scene/Resources/RiseOnAudioSceneSettings.asset`; mở trang không tạo dữ liệu.
+Lập trình viên mở **Project Settings > RiseOn > Audio > Scene music** hoặc **RiseOn/Audio/Scene settings**. Nút **Create scene music table** tạo asset `Assets/RiseOn/Audio.Scene/Resources/RiseOnAudioSceneSettings.asset`; mở trang không tạo dữ liệu.
 
 Lập trình viên dùng nút **+** để chọn một scene trong build list hiệu lực chưa có dòng; mỗi dòng giữ SceneId theo GUID và Music có resource cùng Gain tùy chọn. Lập trình viên đổi tên hoặc chuyển scene vẫn giữ mapping nếu giữ file `.meta`. Lập trình viên dùng Ctrl+Z để hoàn tác sửa, thêm, xóa hoặc đổi thứ tự; settings lưu qua deferred save. Lập trình viên dùng Alt+click thanh Scene music để mở/đóng field con.
 
 Lập trình viên bật và cấu hình Audio boot cùng các bước boot của Scene tại trang của từng package. Adapter tự đăng ký `AudioSdk.ObserveReady` trước scene đầu tiên và gắn bộ theo dõi vào Audio manager sau khi Audio sẵn sàng. Adapter không có API game hoặc boot step riêng, không khởi tạo Audio từ getter/Awake.
 
-Lập trình viên nhận nền theo Current hiện có dù Audio boot trước hay sau Scene. Bộ theo dõi đọc Current.Id mỗi frame vì Scene 1.0.0 chưa có sự kiện CurrentChanged; nền cập nhật trong lần Update kế tiếp sau khi Current đổi và đã loaded. Lập trình viên dùng LoadAdditive/Unload additive giữ nguyên nền vì Current.Id không đổi; reload cùng SceneId cũng không khởi động lại nền.
+Lập trình viên nhận nền theo Current hiện có dù Audio boot trước hay sau Scene. Bộ theo dõi đọc Current.Id mỗi frame qua contract Current của Scene 2.0.0; nền cập nhật trong lần Update kế tiếp sau khi Current đổi và đã loaded. Lập trình viên dùng LoadAdditive/Unload additive giữ nguyên nền vì Current.Id không đổi; reload cùng SceneId cũng không khởi động lại nền.
 
 Lập trình viên để scene không có dòng dùng **default MusicKey/None của Audio**. Lập trình viên cần resource hợp lệ cho mỗi dòng; resource trống không có nghĩa là None. Editor báo lỗi dòng trùng, scene thiếu/disabled, resource thiếu, Gain ngoài [0,1] và ARC sai profile Music; build bị chặn. Runtime chụp bảng khi Audio Ready; sửa trong Play chỉ áp dụng từ lần Audio boot tiếp theo.
 
@@ -61,11 +61,11 @@ Lập trình viên tiếp tục dùng `PushMusic` và `MusicOverride` của Audi
 
 1. Lập trình viên chuẩn bị Audio setup, mixer và Audio boot tại **RiseOn > Audio**.
 2. Lập trình viên cấu hình build scenes và boot của Scene tại **RiseOn > Scene**.
-3. Lập trình viên tạo bảng tại **RiseOn > Audio > Scene**, thêm scene và kéo Music resource vào từng dòng.
+3. Lập trình viên tạo bảng tại **RiseOn > Audio > Scene music**, thêm scene và kéo Music resource vào từng dòng.
 4. Lập trình viên điều hướng bằng SceneSdk; adapter chọn nền theo Current mà không cần caller bổ sung.
 5. Lập trình viên dùng **Check MusicOverride** để kiểm cả scene chưa mở, kể cả object inactive; Inspector MusicOverride cũng cảnh báo nếu scene hiện tại có dòng. Lập trình viên giữ cả hai khi muốn override theo lifetime; đây là cảnh báo, không phải lỗi chặn build.
 
-Lập trình viên giữ tên `RiseOnAudioSceneSettings.asset` và đặt asset trực tiếp trong một thư mục Resources khi di chuyển dữ liệu (ví dụ Assets/Audio/Resources/RiseOnAudioSceneSettings.asset); không đặt trong thư mục con như Resources/Audio; Editor báo lỗi nếu asset không còn ở vị trí runtime có thể load. Lập trình viên không tạo nhiều bảng cho cùng project.
+Lập trình viên giữ tên `RiseOnAudioSceneSettings.asset` và đặt asset trực tiếp trong một thư mục Resources khi di chuyển dữ liệu (mặc định Assets/RiseOn/Audio.Scene/Resources/RiseOnAudioSceneSettings.asset); không đặt trong thư mục con như Resources/Audio; Editor báo lỗi nếu asset không còn ở vị trí runtime có thể load. Lập trình viên không tạo nhiều bảng cho cùng project.
 
 ## Thành phần
 

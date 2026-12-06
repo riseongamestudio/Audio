@@ -1,6 +1,6 @@
 # Runtime Audio Scene
 
-Người bảo trì giữ adapter ở assembly `RiseOn.Audio.Scene`, được Audio 1.0.0 cấp InternalsVisibleTo cho SetBackground. Adapter không thêm API công khai cho game.
+Người bảo trì giữ adapter ở assembly `RiseOn.Audio.Scene`, được Audio cấp InternalsVisibleTo cho SetBackground. Adapter không thêm API công khai cho game.
 
 Người bảo trì dùng ObserveReady để tạo observer trên chính Audio manager; observer chết cùng Audio và được tạo lại khi Audio boot lại. Reset subscription tại SubsystemRegistration hỗ trợ Enter Play Mode tắt domain reload. Bảng được clone sau validation; runtime không đọc authoring đang sửa.
 

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace RiseOn.Audio.Scene.Editor {
     internal static class AudioSceneAuthoring {
-        internal const string Path = "Assets/RiseOn/Audio/Scene/Resources/RiseOnAudioSceneSettings.asset";
+        internal const string Path = "Assets/RiseOn/Audio.Scene/Resources/RiseOnAudioSceneSettings.asset";
 
         internal static AudioSceneSettings Find() {
             var paths = AssetFindUtils.Paths("t:AudioSceneSettings");

@@ -1,18 +1,18 @@
 {
   "name": "com.riseon.audio.scene",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "RiseOn Audio Scene",
   "description": "SceneId-based background music adapter for RiseOn Audio and Scene",
   "unity": "6000.3",
-  "documentationUrl": "https://github.com/riseongamestudio/Audio/blob/com.riseon.audio.scene/1.0.0/Scene/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Audio/blob/com.riseon.audio.scene/1.0.1/Scene/README.md",
   "author": {
     "name": "RiseOn"
   },
   "dependencies": {
-    "com.riseon.audio": "1.1.0",
-    "com.riseon.scene": "1.0.0",
-    "com.riseon.utils": "5.0.0",
-    "com.riseon.serializables": "2.3.0"
+    "com.riseon.audio": "1.1.1",
+    "com.riseon.scene": "2.0.0",
+    "com.riseon.utils": "5.1.1",
+    "com.riseon.serializables": "2.3.1"
   },
   "repository": {
     "type": "git",

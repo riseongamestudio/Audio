@@ -4,6 +4,14 @@ Người tích hợp đọc file này để biết hành vi của `com.riseon.au
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Sửa
+
+- Lập trình viên mở nhãn Scene music dưới Audio; đường dẫn Project/RiseOn/Audio/Scene giữ nguyên cho link công cụ.
+- Lập trình viên tạo bảng mới tại Assets/RiseOn/Audio.Scene/Resources/RiseOnAudioSceneSettings.asset; dự án có bảng cũ tự chuyển asset cùng meta đến đây nếu muốn theo bố cục chung, công cụ không tự di chuyển.
+- Người cài đọc mỗi dependency một hàng và dùng Audio 1.1.1, Scene 2.0.0, Utils 5.1.1, Serializables 2.3.1 đã được kiểm cùng adapter; API game không đổi.
+
 ## [1.0.0] - 2026-12-05
 
 ### Thêm

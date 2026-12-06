@@ -1,6 +1,6 @@
 # Editor Audio Scene
 
-Lập trình viên chỉnh bảng tại `Project/RiseOn/Audio/Scene`. Trang dùng SettingsPage, Section, SectionRows, SettingsTree và picker chung của Utils/Scene/Audio; tạo asset chỉ qua nút rõ ràng.
+Lập trình viên chỉnh bảng tại `Project/RiseOn/Audio/Scene`, nhãn **Scene music**, và tạo asset tại `Assets/RiseOn/Audio.Scene/Resources/RiseOnAudioSceneSettings.asset`. Trang dùng SettingsPage, Section, SectionRows, SettingsTree và picker chung của Utils/Scene/Audio; tạo asset chỉ qua nút rõ ràng.
 
 Lập trình viên dùng Check MusicOverride để đọc các mapped scene bằng preview scene, không đổi scene đang mở. Inspector cảnh báo ngay với MusicOverride trong scene đã có dòng. Build kiểm cấu hình trước và phát warning cho xung đột lifetime; warning không cấm chủ ý override nhạc.
 
