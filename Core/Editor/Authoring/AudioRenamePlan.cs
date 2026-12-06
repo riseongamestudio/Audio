@@ -8,14 +8,14 @@ using System.Text;
 using RiseOn.Utils.Editor;
 namespace RiseOn.Audio.Editor {
     // CodeRename binds symbols; this combines its frozen edits when both key types share a file.
-    // Utils 4.1 exposes Paths but no multi-type plan API. This Editor-only reader fails on schema drift.
+    // Utils 5.1.1 exposes Paths but no multi-type plan API. This Editor-only reader fails on schema drift.
     internal sealed class AudioRenamePlan {
         private sealed class FileEdit { internal byte[] before; internal string text; internal readonly List<(int Start, int Length, string After)> edits = new(); }
         private readonly Dictionary<string, FileEdit> files = new(StringComparer.OrdinalIgnoreCase);
         internal IEnumerable<string> Paths => files.Keys.OrderBy(path => path, StringComparer.Ordinal);
         internal void Add(CodeRename.Plan plan) {
             if (plan == null) return;
-            var field = typeof(CodeRename.Plan).GetField("changes", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new NotSupportedException("Unsupported CodeRename plan schema. Audio requires Utils 4.1.");
+            var field = typeof(CodeRename.Plan).GetField("changes", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new NotSupportedException("Unsupported CodeRename plan schema. Audio requires Utils 5.1.1.");
             if (field.GetValue(plan) is not IEnumerable changes) throw new NotSupportedException("Unsupported CodeRename change list.");
             foreach (var change in changes) {
                 string path = Read(change, "Path"); byte[] before = Convert.FromBase64String(Read(change, "Before")); byte[] after = Convert.FromBase64String(Read(change, "After"));

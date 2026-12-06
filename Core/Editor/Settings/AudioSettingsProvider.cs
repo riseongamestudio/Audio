@@ -17,10 +17,26 @@ namespace RiseOn.Audio.Editor {
         private static AudioCompiler.RenamePreview preview;
         private static string error;
         private static EditorWindow previewOwner;
-        static AudioSettingsProvider() { AssemblyReloadEvents.beforeAssemblyReload += Dispose; EditorApplication.quitting += Dispose; }
+        private static bool drawn, reloading;
+        private static AudioConfiguration entryData;
+        static AudioSettingsProvider() { AssemblyReloadEvents.beforeAssemblyReload += () => { reloading = true; Dispose(); }; EditorApplication.quitting += Dispose; }
         private static string[] audit = Array.Empty<string>();
-        [SettingsProvider] private static SettingsProvider Create() { return new(Page, SettingsScope.Project) { guiHandler = _ => Draw(), deactivateHandler = Dispose, keywords = new[] { "audio", "sound", "music", "volume", "mixer", "SFX", "pool" } }; }
+        [SettingsProvider] private static SettingsProvider Create() { return new(Page, SettingsScope.Project) { guiHandler = _ => Draw(), deactivateHandler = Deactivate, keywords = new[] { "audio", "sound", "music", "volume", "mixer", "SFX", "pool" } }; }
         [MenuItem("RiseOn/Audio/Settings")] private static void Open() { SettingsService.OpenProjectSettings(Page); }
+        private static void Deactivate() {
+            try {
+                var settings = AudioProjectSettings.Find();
+                if (drawn && !reloading && !Application.isPlaying && settings) Leave(settings, () => EditorUtility.DisplayDialog("Unapplied Audio settings", "Apply settings and regenerate typed keys, or discard unapplied settings. Applying does not refactor scripts; discarding does not undo a source refactor.", "Apply settings and keys", "Discard unapplied settings"));
+            } catch (Exception exception) { Debug.LogException(exception); }
+            finally { drawn = false; entryData = null; preview = null; Dispose(); }
+        }
+        internal static bool Pending(AudioProjectSettings settings) { return AudioCompiler.Hash(settings.data) != settings.outputHash; }
+        internal static void Leave(AudioProjectSettings settings, Func<bool> apply) {
+            if (!Pending(settings)) return;
+            if (apply()) AudioCompiler.Apply(settings);
+            else if (settings.applied != null && !string.IsNullOrEmpty(settings.outputHash)) AudioCompiler.Revert(settings);
+            else settings.Change("Discard unapplied Audio settings", () => settings.data = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(entryData ?? new AudioConfiguration())));
+        }
         internal static void Dispose() { tree.Dispose(); AudioPreview.Stop(previewOwner); previewOwner = null; }
         private static void Run(Action action) { try { action(); error = null; } catch (ExitGUIException) { throw; } catch (Exception exception) { error = exception.Message; } RepaintUtils.Request(); }
         internal static void Draw() {
@@ -44,18 +60,23 @@ namespace RiseOn.Audio.Editor {
                     else EditorGUIUtility.PingObject(settings);
                 }
             }
-            bool applied = AudioCompiler.Hash(settings.data) == settings.outputHash;
+            if (!drawn) { entryData = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(settings.data)); drawn = true; }
+            bool applied = !Pending(settings);
             EditorGUILayout.HelpBox(Application.isPlaying ? "Runtime preview uses AudioSdk, the live pool, mute and music stack. Authoring edits take effect after Apply outside Play mode." : applied ? "Authoring matches the last Apply. Play and build also require compiled keys and valid dependencies." : "Unapplied authoring. Preview renames before regenerating typed keys.", applied ? MessageType.Info : MessageType.Warning);
             if (settings.unresolvedRenames.Length > 0) EditorGUILayout.HelpBox("Last Apply had unrefactored callers:\n" + string.Join("\n", settings.unresolvedRenames) + "\nPrevious identities:\n" + string.Join("\n", settings.previousKeyIdentities), MessageType.Warning);
             using (new EditorGUI.DisabledScope(Application.isPlaying)) {
-                if (GUILayout.Button("Apply")) Run(() => AudioCompiler.Apply(settings));
+                if (GUILayout.Button("Apply settings and keys")) Run(() => AudioCompiler.Apply(settings));
                 if (GUILayout.Button("Preview renames")) Run(() => preview = AudioCompiler.Preview(settings));
                 if (preview != null) {
                     EditorGUILayout.LabelField("Reviewed files: " + preview.Paths.Count(), EditorStyles.wordWrappedLabel);
                     foreach (string path in preview.Paths) EditorGUILayout.LabelField(path, EditorStyles.wordWrappedLabel);
-                    if (GUILayout.Button("Refactor and Apply")) Run(() => { AudioCompiler.Refactor(settings, preview); preview = null; });
+                    if (GUILayout.Button("Refactor usages and apply settings")) Run(() => { AudioCompiler.Refactor(settings, preview); preview = null; });
                 }
-                if (GUILayout.Button("Revert authoring")) Run(() => AudioCompiler.Revert(settings));
+                using (new EditorGUI.DisabledScope(settings.applied == null || string.IsNullOrEmpty(settings.outputHash))) {
+                    if (GUILayout.Button("Revert unapplied settings")) Run(() => {
+                        if (EditorUtility.DisplayDialog("Revert unapplied Audio settings", "Restore the last applied settings. This does not undo refactored scripts or change the generated keys.", "Revert unapplied settings", "Cancel")) { AudioCompiler.Revert(settings); preview = null; }
+                    });
+                }
             }
             var root = tree.Begin(settings).Children["data"];
             try {
@@ -76,7 +97,7 @@ namespace RiseOn.Audio.Editor {
                     if (section.Open) {
                         root.Children["codeNamespace"].Draw(new GUIContent("Namespace"));
                         EditorGUILayout.HelpBox("Audio has no step dependencies. Enable its generated step before callers and MusicOverride; supply a volume snapshot first when automatic saving is off.", MessageType.Info);
-                        if (GUILayout.Button("Add Audio boot step")) Run(() => { settings.Change("Enable Audio boot step", () => settings.data.boot.Enabled = true); AudioCompiler.Apply(settings); SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); });
+                        if (GUILayout.Button("Enable Audio boot step")) Run(() => settings.Change("Enable Audio boot step", () => settings.data.boot.Enabled = true));
                         root.Children["boot"].Draw(new GUIContent("Boot step"));
                         if (GUILayout.Button("Open Bootstrapper settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
                     }

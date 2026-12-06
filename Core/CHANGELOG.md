@@ -4,6 +4,18 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-06
+
+### Sửa
+
+- Lập trình viên dùng handler audio duy nhất do Audio cung cấp; caller chỉ giữ IAudioPauseHandler.Pause, không tạo handler thứ hai.
+- Lập trình viên nhận PAUSE004 cho ghi AudioListener.pause; AUD001 giữ kiểm playback/volume và miễn thao tác pause của adapter.
+- Lập trình viên dùng Apply settings and keys, Refactor usages and apply settings và Revert unapplied settings theo phạm vi trên nút; rời trang có thay đổi chọn Apply/Discard, không hoàn tác source refactor.
+- Lập trình viên Apply lại để sinh AudioKeys có gate Odin trước khi kiểm dự án không Odin.
+- Người bảo trì chạy kiểm drawer với Inspector Unity thường cả khi Audio.Scene bổ sung Inspector MusicOverride.
+- Người dùng Debug đọc lệnh bắt đầu bằng động từ trong nhóm Audio.
+- Người cài dùng Utils 5.1.1, Utils.Pause 1.0.2, Bootstrapper 3.0.0 và Serializables 2.3.1 đã được kiểm cùng Audio; API Audio không đổi.
+
 ## [1.1.0] - 2026-12-05
 
 ### Nâng cấp

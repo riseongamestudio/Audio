@@ -86,7 +86,7 @@ namespace RiseOn.Audio.Tests {
                     var property = serialized.FindProperty(owner == musicOverride ? "music" : "sound");
                     if (owner == musicOverride) { property.FindPropertyRelative("resource").objectReferenceValue = clip; serialized.ApplyModifiedPropertiesWithoutUndo(); }
                     var editor = UnityEditor.Editor.CreateEditor(owner);
-                    try { Assert.That(editor.GetType().FullName, Is.EqualTo("UnityEditor.GenericInspector")); }
+                    try { Assert.That(editor, Is.Not.InstanceOf<OdinEditor>(), "Audio.Scene may extend MusicOverride with a standard Unity inspector."); }
                     finally { UnityEngine.Object.DestroyImmediate(editor); }
                     var utility = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.ScriptAttributeUtility", true);
                     var handler = utility.GetMethod("GetHandler", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).Invoke(null, new object[] { property });

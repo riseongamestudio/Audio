@@ -14,15 +14,17 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 
 ## Yêu cầu
 
-| Người cài cần | Phiên bản / mục đích |
-|---|---|
-| Unity | 6000.3; validator ARC kiểm schema Unity 6.3 |
-| Odin Inspector | Cần cho mọi assembly RiseOn; cung cấp Inspector options |
-| Utils / Utils Pause | 5.0.0 / 1.0.0; Editor controls, CodeRename và seam pause |
-| Bootstrapper | 2.0.0; đường boot duy nhất của Audio |
-| Serializables | 2.3.0; EnumMap và `SerNullable<T>` với drawer nullable |
-| LitMotion | 2.0.2; fade tuyến tính trên dispatcher riêng dùng delta unscaled |
-| Debug, tùy chọn | Package `com.riseon.debug`; khi có, assembly lệnh Audio chỉ bật ở Editor hoặc `DEBUG_TOOLS` |
+| Người cài cần | Phiên bản | Cách có | Dùng cho |
+|---|---|---|---|
+| Unity | 6000.3 | Unity Hub | API audio và schema ARC Unity 6.3 |
+| Odin Inspector | Theo license dự án | Asset Store, cài tay | Gate assembly RiseOn và Inspector options |
+| com.riseon.utils | 5.1.1 | Registry RiseOn, package.json | Editor controls và CodeRename |
+| com.riseon.utils.pause | 1.0.2 | Registry RiseOn, package.json | Lifetime pause, handler do Audio cung cấp |
+| com.riseon.bootstrapper | 3.0.0 | Registry RiseOn, package.json | Đường boot của Audio |
+| com.riseon.serializables | 2.3.1 | Registry RiseOn, package.json | EnumMap và SerNullable |
+| com.annulusgames.lit-motion | 2.0.2 | OpenUPM, package.json | Fade theo delta unscaled |
+| com.unity.modules.audio | 1.0.0 | Unity, package.json | AudioSource, AudioListener và mixer |
+| com.riseon.debug, tùy chọn | 3.0.0 | Registry RiseOn, cài riêng | Lệnh trong nhóm Audio ở Editor hoặc DEBUG_TOOLS |
 
 ## Cài đặt
 
@@ -30,7 +32,7 @@ Lập trình viên cài package từ registry bằng khai báo version dưới �
 
 <!-- riseon:self-install -->
 ```json
-{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"1.1.0"}}
+{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"1.1.1"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -52,9 +54,9 @@ Lập trình viên dùng asmdef thêm reference `RiseOn.Audio`; code khởi tạ
 
 ## Tổng quan
 
-Lập trình viên mở **Project Settings > RiseOn > Audio** hoặc **RiseOn/Audio/Settings**. Nút **Create audio setup** tạo authoring, thư mục output và sao chép mixer mẫu vào `Assets/RiseOn/Audio`; mở trang không tạo asset. Lập trình viên dùng nút **Add Audio boot step** riêng để bật step, rồi Apply và đợi code biên dịch. Bootstrapper tự khám phá step đã được generator đăng ký; Audio không có step dependency.
+Lập trình viên mở **Project Settings > RiseOn > Audio** hoặc **RiseOn/Audio/Settings**. Nút **Create audio setup** tạo authoring, thư mục output và sao chép mixer mẫu vào `Assets/RiseOn/Audio`; mở trang không tạo asset. Lập trình viên dùng nút **Enable Audio boot step** để bật step, rồi **Apply settings and keys** và đợi code biên dịch. Bootstrapper tự khám phá step đã được generator đăng ký; Audio không có step dependency.
 
-Lập trình viên thêm âm chung vào catalog. Mỗi entry giữ GUID bất biến khi đổi tên hoặc sắp xếp, sinh `SfxKeys.Click` và `MusicKeys.Home` trong namespace đã chọn. **Preview renames** dùng symbol đã biên dịch của lần Apply trước. **Refactor and Apply** chỉ ghi các file trong preview còn nguyên nội dung; hỗ trợ SFX và Music cùng file. **Apply** riêng cảnh báo usages chưa refactor. **Revert authoring** phục hồi snapshot đã Apply, không hoàn tác script. Build/Play chặn output, hash hoặc cấu hình chưa hợp lệ; build không tự sửa.
+Lập trình viên thêm âm chung vào catalog. Mỗi entry giữ GUID bất biến khi đổi tên hoặc sắp xếp, sinh `SfxKeys.Click` và `MusicKeys.Home` trong namespace đã chọn. **Preview renames** dùng symbol đã biên dịch của lần Apply trước. **Refactor usages and apply settings** chỉ ghi các file trong preview còn nguyên nội dung; hỗ trợ SFX và Music cùng file. **Apply settings and keys** riêng cảnh báo usages chưa refactor. **Revert unapplied settings** phục hồi snapshot đã Apply, không hoàn tác script. Lập trình viên rời trang có thay đổi sẽ chọn **Apply settings and keys** hoặc **Discard unapplied settings**; reload script giữ thay đổi chờ Apply. Lập trình viên dùng Revert để khôi phục snapshot đã Apply; trước lần Apply đầu, Discard giữ cấu hình lúc vào trang. Build/Play chặn output, hash hoặc cấu hình chưa hợp lệ; build không tự sửa.
 
 Lập trình viên giữ cấu trúc mixer **Master > Music/Sfx**; các volume tương ứng phải expose đúng **UserMaster/UserMusic/UserSfx**. Lập trình viên có thể thêm group con, effect và snapshot. Validator chỉ đọc cấu trúc và báo lỗi, không chỉnh mixer. Lập trình viên giữ AudioListener của game; runtime Audio không tạo listener/camera hoặc ghi listener pause/volume.
 
@@ -111,7 +113,7 @@ AudioSdk.SaveSettings();
 using var subscription = AudioSdk.ObserveSettings(snapshot => SaveGamePreferences(snapshot));
 ```
 
-Lập trình viên pause bằng seam của Utils Pause, giữ từng handle hết lifetime. Audio không tạo counter pause song song. `Pause()` áp mọi nền tảng; `EditorPause()` dùng cùng cơ chế trong Editor, ngoài Editor trả handle rỗng. Gameplay và audio độc lập. Audio đóng băng playback/fade/delay, vẫn cho Stop/cancel/Dispose và nhận voice mới ở trạng thái chờ.
+Lập trình viên cài Audio dùng duy nhất `RiseOn.Audio.AudioPauseHandler` do package cung cấp và generator Utils.Pause đăng ký; không thêm hiện thực `IAudioPauseHandler` trong game vì PAUSE002 chặn hai owner. Lập trình viên dùng mẫu handle dưới đây, không cần tự đăng ký handler. Lập trình viên dùng Utils.Pause riêng, không cài Audio, mới viết adapter audio của hệ thống mình. Lập trình viên pause bằng seam của Utils Pause, giữ từng handle hết lifetime. Audio không tạo counter pause song song. `Pause()` áp mọi nền tảng; `EditorPause()` dùng cùng cơ chế trong Editor, ngoài Editor trả handle rỗng. Gameplay và audio độc lập. Audio đóng băng playback/fade/delay, vẫn cho Stop/cancel/Dispose và nhận voice mới ở trạng thái chờ.
 
 ```csharp
 using var pause = RiseOn.Utils.Pause.IAudioPauseHandler.Pause();
@@ -119,6 +121,8 @@ await ShowPauseMenu();
 ```
 
 Lập trình viên chọn ARC **Manual** cho SFX; không override Loop và đặt Loop trong SFX defaults thành false hoặc để trống. Nhạc ARC dùng **Automatic, Loop Infinite**; Shuffle/Random yêu cầu **Offset**, Offset Time=0 và tắt randomization thời gian. Sequential tự phát theo danh sách, trigger timing/Offset không có hiệu lực trong chế độ này theo [Unity ARC reference](https://docs.unity3d.com/6000.3/Documentation/Manual/AudioRandomContainer-UI.html). ARC tự quản playlist/biến thể, Audio không sửa hoặc clone shared asset. Lập trình viên kiểm nghe trên build đích; package không bảo đảm gapless hoặc không lặp giữa nhiều source.
+
+Lập trình viên sửa cảnh báo ghi `AudioListener.pause` theo **PAUSE004** của Utils.Pause. Lập trình viên sửa **AUD001** cho AudioSource Play/PlayOneShot/Pause, volume và UserMaster/UserMusic/UserSfx; callback của adapter IAudioPauseHandler được phép pause nguồn nhưng vẫn phải tuân thủ quyền phát và volume. Lập trình viên build mọi nền tảng dùng cùng API managed; package không chặn desktop/WebGL theo target.
 
 ## Thành phần
 

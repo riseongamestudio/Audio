@@ -67,7 +67,7 @@ namespace RiseOn.Audio.Editor {
             Validate(settings.data); ValidateRemoved(settings);
             var preview = refactored ? null : Preview(settings);
             var usages = preview?.Paths.ToArray() ?? Array.Empty<string>();
-            if (usages.Length > 0 && !EditorUtility.DisplayDialog("Unrefactored audio usages", "Apply will regenerate renamed keys. These callers will need a code refactor:\n" + string.Join("\n", usages), "Apply", "Cancel")) return;
+            if (usages.Length > 0 && !EditorUtility.DisplayDialog("Unrefactored audio usages", "Apply will regenerate renamed keys. These callers will need a code refactor:\n" + string.Join("\n", usages), "Apply settings and keys", "Cancel")) return;
             var old = Previous(settings);
             string[] retained = usages.Length is 0 || old == null ? Array.Empty<string>() : old.sfx.Select(entry => "SfxKeys." + entry.key + " = " + entry.guid).Concat(old.music.Select(entry => "MusicKeys." + entry.key + " = " + entry.guid)).ToArray();
             string fingerprint = Hash(settings.data);

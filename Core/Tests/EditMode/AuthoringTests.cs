@@ -9,6 +9,29 @@ using UnityEngine;
 using UnityEngine.Audio;
 namespace RiseOn.Audio.Tests {
     public sealed class AuthoringTests {
+        [Test] public void LeavingWithUnappliedSettingsDiscardsOnlyAuthoring() {
+            var settings = UnityEngine.Object.Instantiate(AudioProjectSettings.Find());
+            string output = System.IO.File.ReadAllText(AudioProjectSettings.OutputPath);
+            try {
+                settings.data.maximum++;
+                Assert.That(AudioSettingsProvider.Pending(settings), Is.True);
+                int prompts = 0;
+                AudioSettingsProvider.Leave(settings, () => { prompts++; return false; });
+                Assert.That(prompts, Is.EqualTo(1));
+                Assert.That(AudioSettingsProvider.Pending(settings), Is.False);
+                AudioSettingsProvider.Leave(settings, () => throw new Exception("Clean settings must not prompt."));
+                Assert.That(System.IO.File.ReadAllText(AudioProjectSettings.OutputPath), Is.EqualTo(output));
+            } finally { UnityEngine.Object.DestroyImmediate(settings); }
+        }
+        [Test] public void InvalidApplyOnLeaveRetainsUnappliedSettings() {
+            var settings = UnityEngine.Object.Instantiate(AudioProjectSettings.Find());
+            try {
+                settings.data.mixer = null;
+                Assert.Throws<InvalidOperationException>(() => AudioSettingsProvider.Leave(settings, () => true));
+                Assert.That(AudioSettingsProvider.Pending(settings), Is.True);
+                Assert.That(settings.data.mixer, Is.Null);
+            } finally { UnityEngine.Object.DestroyImmediate(settings); }
+        }
         [Test] public void NullZeroAndFalseResolveIndependently() {
             var defaults = new SfxOptions { Gain = 0.7f, Pitch = 1.2f, Loop = true, Cooldown = 0.04f };
             var asset = new SfxOptions { Gain = 0f, Loop = false };

@@ -1,8 +1,10 @@
 # Công cụ Editor
 
-Lập trình viên cấu hình âm chung ở Project Settings > RiseOn > Audio. Create setup chỉ sao mixer mẫu và tạo authoring; Add Audio boot step là thao tác riêng. Apply tạo runtime asset và code GUID có thứ tự ổn định; Undo/Revert authoring không rollback script đã refactor.
+Người bảo trì giữ authoring trong `Assets/RiseOn/Audio/Editor/Audio.asset` để loại dữ liệu nháp và script Editor khỏi Player Resources; runtime settings nằm tại `Assets/RiseOn/Audio/Resources/RiseOnAudioSettings.asset`, code tại `Assets/RiseOn/Audio/Generated/AudioKeys.g.cs`.
 
-Lập trình viên preview rename trước khi tái sinh key. Refactor dùng symbol plan của Utils CodeRename, chụp bytes trước/sau và gộp edits của hai key types; file/authoring đổi thì plan bị từ chối. Editor dùng reflection duy nhất để đọc frozen change plan của Utils 4.1 vì API đó chưa cung cấp composition công khai; schema lạ báo lỗi, không đoán regex usages. Runtime không dùng reflection.
+Lập trình viên cấu hình âm chung ở Project Settings > RiseOn > Audio. Create setup chỉ sao mixer mẫu và tạo authoring; Enable Audio boot step là thao tác riêng. Apply settings and keys tạo runtime asset và code GUID có thứ tự ổn định; Revert unapplied settings phục hồi authoring đã Apply, không hoàn tác script đã refactor.
+
+Lập trình viên preview rename trước khi tái sinh key. Refactor dùng symbol plan của Utils CodeRename, chụp bytes trước/sau và gộp edits của hai key types; file/authoring đổi thì plan bị từ chối. Editor dùng reflection duy nhất để đọc frozen change plan của Utils 5.1.1 vì API đó chưa cung cấp composition công khai; schema lạ báo lỗi, không đoán regex usages. Runtime không dùng reflection.
 
 Lập trình viên giữ mixer và ARC đúng profile. Validator chỉ đọc SerializedObject của Unity 6000.3 và chặn schema/profile không hỗ trợ. Validator dùng cùng quy tắc options hiệu lực với runtime, kể cả defaults Loop của ARC ngoài catalog. Build chỉ chặn lỗi thuộc dữ liệu Audio; missing component/reference của dữ liệu khác thuộc công cụ kiểm của chủ sở hữu. Build không sửa importer, ARC, mixer hoặc tự Apply. Audit selected assets đọc dữ liệu trong phạm vi chọn, không tự sửa source game.
 
