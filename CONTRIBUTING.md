@@ -1,3 +1,3 @@
 # Đóng góp
 
-Tác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/64db4266a7fc24228dd32bf81bf07f9366cd3168/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong CHANGELOG trước khi phát hành.
+Tác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/6f901ad0d30e64bbb1e59ebc0f4d800d89bb6bff/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong CHANGELOG trước khi phát hành.
