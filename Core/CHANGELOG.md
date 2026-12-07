@@ -4,6 +4,8 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-07
+
 ### Thay đổi
 
 - Dev nâng cấp bỏ tham chiếu trực tiếp tới `OverflowPolicy`; enum này là chi tiết cấu hình nội bộ, không nằm trong tham số/kết quả API consumer. Dev chỉnh giới hạn voice qua trang Audio settings; dữ liệu enum đã serialize giữ nguyên giá trị. Người phát hành dùng major vì type public của 1.x được thu hẹp thành internal.
