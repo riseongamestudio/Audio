@@ -4,6 +4,8 @@ Người tích hợp đọc file này để biết hành vi của `com.riseon.au
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-07
+
 ### Thay đổi
 
 - Dev tích hợp dùng Audio 2.0.0; người phát hành dùng major vì dependency tối thiểu loại Audio 1.x. Dev dùng API Scene music như hiện tại, không cần đổi bảng MusicOverride.

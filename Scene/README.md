@@ -39,7 +39,7 @@ Lập trình viên cài từ registry thêm khai báo version sau vào dependenc
 
 <!-- riseon:self-install -->
 ```json
-{"dependencies":{"com.riseon.audio.scene":"1.0.1"}}
+{"dependencies":{"com.riseon.audio.scene":"2.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
