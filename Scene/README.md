@@ -18,14 +18,14 @@ Lập trình viên Unity dùng `com.riseon.audio.scene` để chọn nhạc nề
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Scene và audio managed |
 | Odin Inspector | Theo license dự án | Asset Store, cài tay | Gate assembly và drawer settings |
-| com.riseon.audio | 1.1.1 | Registry RiseOn, package.json | Nhạc nền, stack và preview owner |
+| com.riseon.audio | 2.0.0 | Registry RiseOn, package.json | Nhạc nền, stack và preview owner |
 | com.riseon.scene | 2.0.0 | Registry RiseOn, package.json | SceneId, Current và điều hướng |
-| com.riseon.utils | 5.1.1 | Registry RiseOn, package.json | Controls, Undo và deferred save |
-| com.riseon.serializables | 2.3.1 | Registry RiseOn, package.json | Gain tùy chọn |
+| com.riseon.utils | 5.1.3 | Registry RiseOn, package.json | Controls, Undo và deferred save |
+| com.riseon.serializables | 3.0.0 | Registry RiseOn, package.json | Gain tùy chọn |
 
 ## Cài đặt
 
-Lập trình viên phát triển local thêm `"com.riseon.audio.scene":"file:D:/Unity/Projects/Audio/Scene"` vào dependencies của `Packages/manifest.json`. Lập trình viên dùng Git có thể cài `https://github.com/riseongamestudio/Audio.git?path=/Scene`; các dependency lấy từ registry theo package.json, gồm Audio 1.1.1 có API Editor AudioPreviewOwner.
+Lập trình viên phát triển local thêm `"com.riseon.audio.scene":"file:D:/Unity/Projects/Audio/Scene"` vào dependencies của `Packages/manifest.json`. Lập trình viên dùng Git có thể cài `https://github.com/riseongamestudio/Audio.git?path=/Scene`; các dependency lấy từ registry theo package.json, gồm Audio 2.0.0 có API Editor AudioPreviewOwner.
 
 Lập trình viên khai registry cho các dependency:
 

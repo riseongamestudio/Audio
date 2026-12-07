@@ -34,7 +34,7 @@ namespace RiseOn.Audio.Scene {
                 if (music.Resource is AudioClip { loadState: AudioDataLoadState.Failed })
                     throw new InvalidOperationException("Scene music clip failed to load: " + music.Resource.name);
 #if UNITY_EDITOR
-                AudioManager.ResourceValidator?.Invoke(music.Resource, true);
+                AudioManager.resourceValidator?.Invoke(music.Resource, true);
 #endif
             }
         }

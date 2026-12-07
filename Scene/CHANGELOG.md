@@ -4,6 +4,17 @@ Người tích hợp đọc file này để biết hành vi của `com.riseon.au
 
 ## [Unreleased]
 
+### Thay đổi
+
+- Dev tích hợp dùng Audio 2.0.0; người phát hành dùng major vì dependency tối thiểu loại Audio 1.x. Dev dùng API Scene music như hiện tại, không cần đổi bảng MusicOverride.
+
+- Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 theo bản registry đã served.
+
+- Dev tích hợp dùng các bản cùng đợt: `com.riseon.audio` 2.0.0.
+
+- Dev tích hợp cài `com.riseon.serializables` 3.0.0 theo bảng dependency trong README.
+- Dev dùng JSON với SerRef/EnumMap đăng ký converter có factory theo Serializables 3.0.0; dữ liệu settings Unity dùng serialization của Unity.
+
 ## [1.0.1] - 2026-12-06
 
 ### Sửa
