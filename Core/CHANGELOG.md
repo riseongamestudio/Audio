@@ -4,6 +4,15 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+### Thay đổi
+
+- Dev nâng cấp bỏ tham chiếu trực tiếp tới `OverflowPolicy`; enum này là chi tiết cấu hình nội bộ, không nằm trong tham số/kết quả API consumer. Dev chỉnh giới hạn voice qua trang Audio settings; dữ liệu enum đã serialize giữ nguyên giá trị. Người phát hành dùng major vì type public của 1.x được thu hẹp thành internal.
+
+- Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 để rename trong settings (Preview/Refactor/Undo qua CodeRename) chạy tiến trình phân tích bằng GC workstation, không vượt giới hạn 60 giây ở lần chạy đầu.
+
+- Dev tích hợp cài `com.riseon.bootstrapper` 3.0.1, `com.riseon.serializables` 3.0.0 theo bảng dependency trong README.
+- Dev dùng JSON với SerRef/EnumMap đăng ký converter có factory theo Serializables 3.0.0; dữ liệu settings Unity dùng serialization của Unity.
+
 ## [1.1.1] - 2026-12-06
 
 ### Sửa

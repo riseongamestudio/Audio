@@ -1,7 +1,7 @@
 ﻿using System;
 namespace RiseOn.Audio {
     public enum AudioGroup { Master, Music, Sfx }
-    public enum OverflowPolicy { DropNew, StealOldest }
+    internal enum OverflowPolicy { DropNew, StealOldest }
     [Serializable]
     public struct AudioSettingsSnapshot : IEquatable<AudioSettingsSnapshot> {
         public int SchemaVersion;

@@ -108,11 +108,11 @@ namespace RiseOn.Audio {
         }
         private static void ValidateResource(AudioResource resource, bool forMusic) {
 #if UNITY_EDITOR
-            if (ResourceValidator != null) ResourceValidator(resource, forMusic);
+            if (resourceValidator != null) resourceValidator(resource, forMusic);
 #endif
         }
 #if UNITY_EDITOR
-        internal static Action<AudioResource, bool> ResourceValidator;
+        internal static Action<AudioResource, bool> resourceValidator;
 #endif
         internal PlayResult Play(Sfx sound, SfxOptions options) {
             CheckThread(); var resolved = Resolve(sound, options); var resource = sound.Resource;

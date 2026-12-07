@@ -7,12 +7,12 @@ using UnityEngine;
 namespace RiseOn.Audio {
     public sealed class AudioBootStep : BootStep {
         #if UNITY_EDITOR
-        internal static Func<(BootStepSettings Settings, UnityEngine.Object Owner)> EditorSettings;
+        internal static Func<(BootStepSettings Settings, UnityEngine.Object Owner)> editorSettings;
 #endif
         public override BootStepSettings Settings {
             get {
 #if UNITY_EDITOR
-                if (!Application.isPlaying && EditorSettings != null) return EditorSettings().Settings;
+                if (!Application.isPlaying && editorSettings != null) return editorSettings().Settings;
 #endif
                 return AudioSettings.Load().data.boot;
             }
@@ -20,7 +20,7 @@ namespace RiseOn.Audio {
         public override UnityEngine.Object SettingsOwner {
             get {
 #if UNITY_EDITOR
-                if (!Application.isPlaying && EditorSettings != null) return EditorSettings().Owner;
+                if (!Application.isPlaying && editorSettings != null) return editorSettings().Owner;
 #endif
                 return AudioSettings.Load();
             }

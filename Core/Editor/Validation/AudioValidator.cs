@@ -14,9 +14,9 @@ namespace RiseOn.Audio.Editor {
     internal sealed class AudioValidator : IPreprocessBuildWithReport {
         public int callbackOrder => -100;
         static AudioValidator() {
-            AudioManager.ResourceValidator = Resource;
+            AudioManager.resourceValidator = Resource;
             AssemblyReloadEvents.beforeAssemblyReload += AudioSdk.Shutdown;
-            AudioBootStep.EditorSettings = () => { var owner = AudioProjectSettings.Find(); if (!owner) throw new InvalidOperationException("Create Audio setup before configuring its Boot step."); return (owner.data.boot, owner); };
+            AudioBootStep.editorSettings = () => { var owner = AudioProjectSettings.Find(); if (!owner) throw new InvalidOperationException("Create Audio setup before configuring its Boot step."); return (owner.data.boot, owner); };
             EditorApplication.playModeStateChanged += state => {
                 if (state is not PlayModeStateChange.ExitingEditMode || Environment.GetCommandLineArgs().Contains("-runTests")) return;
                 var issues = BuildIssues().ToArray();

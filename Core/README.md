@@ -18,10 +18,10 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | API audio và schema ARC Unity 6.3 |
 | Odin Inspector | Theo license dự án | Asset Store, cài tay | Gate assembly RiseOn và Inspector options |
-| com.riseon.utils | 5.1.1 | Registry RiseOn, package.json | Editor controls và CodeRename |
+| com.riseon.utils | 5.1.3 | Registry RiseOn, package.json | Editor controls và CodeRename |
 | com.riseon.utils.pause | 1.0.2 | Registry RiseOn, package.json | Lifetime pause, handler do Audio cung cấp |
-| com.riseon.bootstrapper | 3.0.0 | Registry RiseOn, package.json | Đường boot của Audio |
-| com.riseon.serializables | 2.3.1 | Registry RiseOn, package.json | EnumMap và SerNullable |
+| com.riseon.bootstrapper | 3.0.1 | Registry RiseOn, package.json | Đường boot của Audio |
+| com.riseon.serializables | 3.0.0 | Registry RiseOn, package.json | EnumMap và SerNullable |
 | com.annulusgames.lit-motion | 2.0.2 | OpenUPM, package.json | Fade theo delta unscaled |
 | com.unity.modules.audio | 1.0.0 | Unity, package.json | AudioSource, AudioListener và mixer |
 | com.riseon.debug, tùy chọn | 3.0.0 | Registry RiseOn, cài riêng | Lệnh trong nhóm Audio ở Editor hoặc DEBUG_TOOLS |
