@@ -1,0 +1,32 @@
+{
+  "name": "RiseOn.Audio.Scene.Tests.EditMode",
+  "rootNamespace": "RiseOn.Audio.Scene.Tests.EditMode",
+  "references": [
+    "RiseOn.Audio",
+    "RiseOn.Audio.Scene",
+    "RiseOn.Audio.Editor",
+    "RiseOn.Scene.Core",
+    "RiseOn.Scene.Editor",
+    "RiseOn.Serializables",
+    "RiseOn.Bootstrapper"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS",
+    "AUDIO_SUPPORT_SCENE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.scene",
+      "expression": "[2.0.0,3.0.0)",
+      "define": "AUDIO_SUPPORT_SCENE"
+    }
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}

@@ -16,7 +16,7 @@ namespace RiseOn.Audio.Editor {
         private static readonly SectionRows sfxRows = new(), musicRows = new();
         private static AudioCompiler.RenamePreview preview;
         private static string error;
-        private static EditorWindow previewOwner;
+        private static readonly AudioPreviewOwner previewOwner = new();
         private static bool drawn, reloading;
         private static AudioConfiguration entryData;
         static AudioSettingsProvider() { AssemblyReloadEvents.beforeAssemblyReload += () => { reloading = true; Dispose(); }; EditorApplication.quitting += Dispose; }
@@ -37,17 +37,20 @@ namespace RiseOn.Audio.Editor {
             else if (settings.applied != null && !string.IsNullOrEmpty(settings.outputHash)) AudioCompiler.Revert(settings);
             else settings.Change("Discard unapplied Audio settings", () => settings.data = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(entryData ?? new AudioConfiguration())));
         }
-        internal static void Dispose() { tree.Dispose(); AudioPreview.Stop(previewOwner); previewOwner = null; }
+        internal static void Dispose() { tree.Dispose(); previewOwner.Stop(); }
         private static void Run(Action action) { try { action(); error = null; } catch (ExitGUIException) { throw; } catch (Exception exception) { error = exception.Message; } RepaintUtils.Request(); }
         internal static void Draw() {
-            previewOwner = GUIHelper.CurrentWindow;
+            using var previewScope = previewOwner.Bind();
             using var page = SettingsPage.Begin();
             AudioProjectSettings settings;
             try { settings = AudioProjectSettings.Find(); } catch (Exception exception) { EditorGUILayout.HelpBox(exception.Message, MessageType.Error); return; }
             if (error != null) { EditorGUILayout.HelpBox(error, MessageType.Error); if (GUILayout.Button("Show Audio authoring")) EditorGUIUtility.PingObject(settings); }
+            AudioSceneModule.DrawIssues();
+            AudioDebugModule.DrawIssues();
             if (!settings) {
                 EditorGUILayout.HelpBox("Create settings and copy the mixer template to Assets/RiseOn/Audio. This does not add or enable a boot step.", MessageType.Info);
-                if (GUILayout.Button("Create audio setup")) Run(() => AudioProjectSettings.Create()); return;
+                if (GUILayout.Button("Create audio setup")) Run(() => AudioProjectSettings.Create());
+                AudioSceneModule.Draw(null, null); return;
             }
             foreach (string issue in AudioValidator.ConfigurationIssues(settings.data)) {
                 EditorGUILayout.HelpBox(issue, MessageType.Error);
@@ -93,6 +96,7 @@ namespace RiseOn.Audio.Editor {
                         root.Children["saveVolume"].Draw(new GUIContent("Save volume", "Save volume to PlayerPrefs at the end of edits. Disable when the game supplies its own initial snapshot and persistence."));
                     }
                 }
+                AudioSceneModule.Draw(settings, root.Children["sceneMusic"]);
                 using (var section = Section.Foldout("Audio.Setup", "Setup and code", open: false, onFold: (expanded, recursive) => Fold(root.Children["boot"], expanded, recursive))) {
                     if (section.Open) {
                         root.Children["codeNamespace"].Draw(new GUIContent("Namespace"));
@@ -105,6 +109,7 @@ namespace RiseOn.Audio.Editor {
             } finally { tree.End(); }
             using (var section = Section.Foldout("Audio.Inspection", "Preview and audit", open: false)) {
                 if (!section.Open) return;
+                AudioDebugModule.Draw();
                 if (AudioPreview.LastStatus != null) EditorGUILayout.LabelField(AudioPreview.LastStatus, EditorStyles.wordWrappedLabel);
                 if (GUILayout.Button("Stop this window's preview")) AudioPreview.Stop(GUIHelper.CurrentWindow);
                 if (AudioSdk.IsReady) {

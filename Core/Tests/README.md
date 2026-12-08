@@ -10,4 +10,27 @@ Người bảo trì dùng .NET SDK 8.0.408 và `Core/tools~/build-generator.ps1 
 
 Người kiểm không coi test managed hoặc compile player là bằng chứng nghe được trên Android/iOS, interruption native hoặc benchmark CPU/GC. Người kiểm cần nghe clip/ARC, pause/resume theo OS và chụp Unity Audio Profiler trên thiết bị đích khi tích hợp game.
 
-Người bảo trì dùng registry Serializables 3.0.0, Utils 5.1.3, Pause 1.0.2 và Bootstrapper 3.0.1 khi kiểm bản này; không cần sửa pack phụ thuộc. Người kiểm consumer có Audio.Scene tạo bảng scene music rỗng trong Project Settings > RiseOn > Audio > Scene trước khi boot Audio.
+Người bảo trì dùng Serializables 3.0.1, Utils 5.1.3, Pause 1.0.2 và Bootstrapper 3.1.0 khi kiểm bản này. Module Debug hỗ trợ major 3; module Scene hỗ trợ major 2. Bảng scene music rỗng không cần asset hay bước setup bổ sung.
+
+
+## Ma trận Scene tùy chọn
+
+Người bảo trì trên Windows chạy `tools/test-scene-module.py` từ gốc repo trong Python 3.11+, Unity 6000.3.19f1 có module Android/iOS và Odin đã có license. Mỗi profile dùng output mới nằm ngoài checkout:
+
+```powershell
+python tools/test-scene-module.py --unity '<Unity.exe>' --odin-source '<Sirenix>' --hiddendesk '<upm>/tools/hiddendesk/hiddendesk.ps1' --output '<temporary>/audio-with-scene' --scene with
+python tools/test-scene-module.py --unity '<Unity.exe>' --odin-source '<Sirenix>' --hiddendesk '<upm>/tools/hiddendesk/hiddendesk.ps1' --output '<temporary>/audio-without-scene' --scene without
+```
+
+Người kiểm dependency đang phát triển thêm `--local-root <thư mục clone các repo>`; script đọc riseon-pack.json và chép closure dependency sang LocalPackages. Mặc định CI lấy dependency registry đúng version; profile with cài Scene 2.0.1, profile without không cài Scene. Script chép Audio bằng bytes, không chạy trên game hay sửa source dependency. Người kiểm thêm `--extra-source <Data/Core>` hoặc `<Achievement/Core>` để chạy cả test các package đó khi cần; không thêm Cloud.
+
+Người kiểm nhận log/XML/compile JSON tại thư mục `<output>-reports`. Lượt compile xác nhận DLL Audio.Scene có/không trong Editor, Android và iOS, sau đó chạy test lõi EditMode/PlayMode ở cả hai profile. Profile with chuẩn bị fixture scene sau test lõi rồi kiểm mapping, fallback/default None, override, additive, reload và không cấu hình. Core tests kiểm mapping bằng kiểu Audio, giữ resource/Gain=0, serialization, Undo/Redo khi sửa bảng hiện tại và major không hỗ trợ. Test vẽ/PlayMode chạy qua HiddenDesk với `-force-d3d11`; mỗi process có timeout.
+
+Người vận hành CI cung cấp runner nhãn `self-hosted`, `Windows`, `riseon-unity` cùng biến `RISEON_UNITY`, `RISEON_ODIN_SOURCE`, `RISEON_HIDDENDESK`; runner cần license Unity/Odin hợp lệ và module Android/iOS. Workflow `scene-module.yml` chạy ma trận with/without và lưu báo cáo; repo không chứa SDK có license. Reviewer chỉ coi workflow đã khai là cấu hình CI, cần kết quả job thật để kết luận runner đã chạy.
+
+
+Người kiểm thêm `--debug with` để cài Debug 3.0.1; mặc định `without` không cài Debug. CI kiểm Scene × Debug × Odin. Compile kiểm đúng trạng thái Audio/Data/Achievement.Debug trong Editor; player không có DEBUG_TOOLS thì không chứa module.
+
+Người kiểm thêm Data/Achievement khi có Debug dùng phase **prepare-dependencies** (đã nằm trong lượt all) để tạo/Apply cấu hình Debug thật trong project thử trước Play. Tool không tắt validator của Debug. Người kiểm fault Achievement chạy riêng explicit test theo README Achievement trong process Unity mới.
+
+Người kiểm thêm `--graphics` nếu Unity headless crash lúc thoát: các phase kiểm chạy D3D11 trên HiddenDesk, không đưa cửa sổ lên desktop người dùng. CI có Odin dùng chế độ này; không Odin vẫn kiểm Requirements bằng batchmode không đồ họa. Một exit crash vẫn làm job thất bại, không đổi thành pass vì có report.

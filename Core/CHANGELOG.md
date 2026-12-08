@@ -4,6 +4,25 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-08
+
+### Thay đổi
+
+- Gộp Scene music vào `com.riseon.audio` 3.0.0, chỉ bật module khi cài `com.riseon.scene` major 2 và có hàng cấu hình; không khai dependency Scene hay trang settings riêng. Scene sai major hiện cảnh báo, thiếu pack có nút Install ở mục Scene music trên trang Audio.
+- Cấu hình scene music thuộc authoring/runtime settings Audio, dùng GUID scene và Music của Audio để giữ giá trị khi gỡ/cài lại Scene. Module Debug giới hạn đúng major 3 đang hỗ trợ, có trạng thái/Install bên cạnh preview và cảnh báo khi sai major.
+- Dùng Bootstrapper 3.1.0 và Serializables 3.0.1 đã được kiểm cùng bản này; API phát âm thanh lõi giữ nguyên.
+
+### Sửa
+
+- Rời trang Audio chỉ nhả preview do chính trang sở hữu; preview thay thế trong cùng cửa sổ và preview cửa sổ khác được giữ nguyên.
+- Các hàng scene music chưa hoạt động không chặn audit/build của Audio khi thiếu Scene; giá trị vẫn được giữ để kiểm lại khi cài module.
+
+### Loại bỏ
+
+- Ngừng package `com.riseon.audio.scene`; Audio chỉ phát hành một package chứa module Scene music. Không có importer, công cụ chuyển asset hoặc shim cho package cũ.
+
+- Dev tích hợp dùng Utils 6.0.0; compiler/scanner rename theo dõi tiến triển và hỗ trợ hủy theo contract của Utils.
+
 ## [2.0.0] - 2026-12-07
 
 ### Thay đổi

@@ -1,0 +1,21 @@
+{
+  "name": "RiseOn.Audio.Scene",
+  "rootNamespace": "RiseOn.Audio.Scene",
+  "references": [
+    "RiseOn.Audio",
+    "RiseOn.Scene.Core",
+    "RiseOn.Serializables",
+    "RiseOn.Scene"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "AUDIO_SUPPORT_SCENE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.riseon.scene",
+      "expression": "[2.0.0,3.0.0)",
+      "define": "AUDIO_SUPPORT_SCENE"
+    }
+  ]
+}

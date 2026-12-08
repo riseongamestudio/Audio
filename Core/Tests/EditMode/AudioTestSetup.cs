@@ -46,7 +46,7 @@ namespace RiseOn.Audio.Tests {
                 settings = settings ? settings : AudioProjectSettings.Create();
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(wave);
                 CreateArcFixtures(clip);
-                settings.data.sfx.Clear(); settings.data.music.Clear(); settings.data.boot.Enabled = true;
+                settings.data.sfx.Clear(); settings.data.music.Clear(); settings.data.sceneMusic.Clear(); settings.data.defaultMusic = default; settings.data.boot.Enabled = true;
                 settings.data.sfx.Add(new SfxEntry { guid = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", key = "Click", sound = new Sfx(clip) });
                 settings.data.music.Add(new MusicEntry { guid = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", key = "Home", sound = new Music(clip) });
                 EditorUtility.SetDirty(settings); AudioCompiler.Apply(settings);

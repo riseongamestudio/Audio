@@ -1,0 +1,31 @@
+{
+  "name": "RiseOn.Audio.Scene.Tests.PlayMode",
+  "rootNamespace": "RiseOn.Audio.Scene.Tests.PlayMode",
+  "references": [
+    "RiseOn.Audio.Scene",
+    "RiseOn.Audio",
+    "RiseOn.Scene.Core",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Bootstrapper.Testing",
+    "RiseOn.Serializables",
+    "RiseOn.Scene",
+    "RiseOn.Audio.Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS",
+    "AUDIO_SUPPORT_SCENE"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "includePlatforms": [],
+  "versionDefines": [
+    {
+      "name": "com.riseon.scene",
+      "expression": "[2.0.0,3.0.0)",
+      "define": "AUDIO_SUPPORT_SCENE"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 - [Cài đặt](#cài-đặt)
 - [Tổng quan](#tổng-quan)
 - [Hướng dẫn nhanh](#hướng-dẫn-nhanh)
+- [Scene music](#scene-music)
 - [Thành phần](#thành-phần)
 - [Lịch sử thay đổi](#lịch-sử-thay-đổi)
 - [Giấy phép](#giấy-phép)
@@ -18,13 +19,14 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | API audio và schema ARC Unity 6.3 |
 | Odin Inspector | Theo license dự án | Asset Store, cài tay | Gate assembly RiseOn và Inspector options |
-| com.riseon.utils | 5.1.3 | Registry RiseOn, package.json | Editor controls và CodeRename |
+| com.riseon.utils | 6.0.0 | Registry RiseOn, package.json | Editor controls và CodeRename |
 | com.riseon.utils.pause | 1.0.2 | Registry RiseOn, package.json | Lifetime pause, handler do Audio cung cấp |
-| com.riseon.bootstrapper | 3.0.1 | Registry RiseOn, package.json | Đường boot của Audio |
-| com.riseon.serializables | 3.0.0 | Registry RiseOn, package.json | EnumMap và SerNullable |
+| com.riseon.bootstrapper | 3.1.0 | Registry RiseOn, package.json | Đường boot của Audio |
+| com.riseon.serializables | 3.0.1 | Registry RiseOn, package.json | EnumMap và SerNullable |
 | com.annulusgames.lit-motion | 2.0.2 | OpenUPM, package.json | Fade theo delta unscaled |
 | com.unity.modules.audio | 1.0.0 | Unity, package.json | AudioSource, AudioListener và mixer |
-| com.riseon.debug, tùy chọn | 3.0.0 | Registry RiseOn, cài riêng | Lệnh trong nhóm Audio ở Editor hoặc DEBUG_TOOLS |
+| com.riseon.scene, tùy chọn | >=2.0.0 <3.0.0 | Registry RiseOn, cài riêng | Module chọn nhạc nền theo Current; không có hàng cấu hình thì không hoạt động |
+| com.riseon.debug, tùy chọn | >=3.0.0 <4.0.0 | Registry RiseOn, cài riêng | Lệnh trong nhóm Audio ở Editor hoặc DEBUG_TOOLS |
 
 ## Cài đặt
 
@@ -32,7 +34,7 @@ Lập trình viên cài package từ registry bằng khai báo version dưới �
 
 <!-- riseon:self-install -->
 ```json
-{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"2.0.0"}}
+{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"3.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -124,6 +126,14 @@ Lập trình viên chọn ARC **Manual** cho SFX; không override Loop và đặ
 
 Lập trình viên sửa cảnh báo ghi `AudioListener.pause` theo **PAUSE004** của Utils.Pause. Lập trình viên sửa **AUD001** cho AudioSource Play/PlayOneShot/Pause, volume và UserMaster/UserMusic/UserSfx; callback của adapter IAudioPauseHandler được phép pause nguồn nhưng vẫn phải tuân thủ quyền phát và volume. Lập trình viên build mọi nền tảng dùng cùng API managed; package không chặn desktop/WebGL theo target.
 
+## Scene music
+
+Lập trình viên cài `com.riseon.scene` major 2 rồi mở **Project Settings > RiseOn > Audio > Scene music**, cạnh cấu hình Playback. Mục luôn hiện; thiếu Scene thì bảng mờ, nêu dải version và có **Install** theo controls PackAdapters. Scene sai major hiện cảnh báo ở đầu trang với **Install supported Scene**. Audio không kéo Scene vào project qua package.json và không tạo trang settings riêng cho module.
+
+Lập trình viên thêm scene từ danh sách build và gán `Music` (clip/container cùng options của Audio). Mỗi scene chỉ có một hàng. Bảng rỗng giữ nguyên hành vi Audio; module không tạo observer runtime. Scene `Current` đổi thì module chọn nhạc nền dưới mọi `MusicOverride`/`PushMusic`; scene không có hàng dùng **Default music** hoặc im lặng. Additive không đổi Current nên giữ nhạc; reload cùng ID không khởi động lại bài. Lập trình viên bấm **Check MusicOverride** để tìm override, kể cả object đang inactive.
+
+Lập trình viên chỉnh bảng bằng Undo/Redo và **Apply settings and keys** như các cấu hình Audio khác. Authoring `Audio.asset` và runtime `RiseOnAudioSettings.asset` chứa `data.sceneMusic`; mỗi hàng là `sceneGuid` dạng GUID scene và `music` kiểu Audio. Gỡ/cài lại Scene giữ nguyên cấu hình; không serialize `SceneId` hoặc type thuộc Scene. Khi module không bật, validator bỏ qua các hàng chưa dùng này; cài Scene lại sẽ kiểm GUID/resource/bảng build trước Apply hoặc build. Module runtime dùng asmdef riêng, versionDefines `[2.0.0,3.0.0)` và defineConstraints; callback `AudioSdk.ObserveReady` là điểm cắm của Audio, không rải điều kiện biên dịch vào lõi.
+
 ## Thành phần
 
 | Consumer dùng | Hành vi |
@@ -138,6 +148,8 @@ Lập trình viên sửa cảnh báo ghi `AudioListener.pause` theo **PAUSE004**
 | Editor preview | Session riêng HideAndDontSave ngoài Play; Play mode dùng API/policy thật; đóng window/đổi selection/reload/mode/quit dọn handle của công cụ |
 | Debug tùy chọn | Status/counters, Play/Stop resource, push/dispose, volume; đóng panel chỉ nhả handle debug tự tạo |
 | `AUD001` | Symbol warning khi code consumer gọi thẳng listener/source hoặc ghi tham số mixer của pack; chỉ miễn danh sách assembly Utils/Audio chính xác; hỗ trợ `#pragma warning disable AUD001` kèm lý do |
+
+Lập trình viên mở **Preview and audit > Debug commands** để xem phiên bản Debug hoặc cài pack khi thiếu; major không hỗ trợ được cảnh báo ở đầu trang Audio. Module không có settings asset riêng.
 
 Lập trình viên đọc [runtime](Runtime/README.md), [Editor](Editor/README.md) và [kiểm thử](Tests/README.md) cho các hợp đồng không suy ra từ từng API. Preset P=6, N=12, cooldown=40 ms và fade=1 s lấy từ game hiện có trong studio; người tích hợp cần đo riêng startup, latency, CPU/GC và voice count trên thiết bị của mình.
 

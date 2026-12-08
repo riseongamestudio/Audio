@@ -5,3 +5,5 @@
 [assembly: InternalsVisibleTo("RiseOn.Audio.Debug")]
 [assembly: UnityEngine.Scripting.AlwaysLinkAssembly]
 [assembly: InternalsVisibleTo("RiseOn.Audio.Scene")]
+[assembly: InternalsVisibleTo("RiseOn.Audio.Scene.Tests.EditMode")]
+[assembly: InternalsVisibleTo("RiseOn.Audio.Scene.Tests.PlayMode")]

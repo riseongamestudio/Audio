@@ -11,6 +11,26 @@ using UnityEngine.Audio;
 using Sirenix.OdinInspector.Editor;
 namespace RiseOn.Audio.Tests {
     public sealed class AuthoringRegressionTests {
+        [TestCase(false), TestCase(true)]
+        public void ClosingSettingsPreservesOtherPageAndWindowPreviews(bool sameWindow) {
+            var page = (AudioPreviewOwner)typeof(AudioSettingsProvider).GetField("previewOwner", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
+            var window = ScriptableObject.CreateInstance<PreviewOwner>();
+            var otherWindow = ScriptableObject.CreateInstance<PreviewOwner>();
+            var music = new Music(AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/AudioVerification/Tone.wav"));
+            try {
+                using (page.Bind()) AudioPreview.Play(window, music);
+                AudioPreview.Play(sameWindow ? window : otherWindow, music);
+                AudioSettingsProvider.Dispose();
+                Assert.That(AudioPreview.Count, Is.EqualTo(1));
+                if (!sameWindow) {
+                    using (page.Bind()) AudioPreview.Play(window, music);
+                    Assert.That(AudioPreview.Count, Is.EqualTo(2));
+                    AudioSettingsProvider.Dispose();
+                    Assert.That(AudioPreview.Count, Is.EqualTo(1));
+                }
+            } finally { AudioPreview.StopAll(); UnityEngine.Object.DestroyImmediate(window); UnityEngine.Object.DestroyImmediate(otherWindow); }
+        }
+
         [Test] public void BuildGateMustIgnoreAnUnrelatedMissingSpriteReference() {
             const string folder="Assets/Resources/__IndependentAudioReview";
             Directory.CreateDirectory(folder); AssetDatabase.Refresh();

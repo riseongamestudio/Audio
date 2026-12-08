@@ -36,6 +36,7 @@ namespace RiseOn.Audio.Editor {
             foreach (var entry in data.music.Where(entry => entry != null)) {
                 try { Resource(entry.sound.Resource, true); } catch (Exception error) { issues.Add("Music " + entry.key + ": " + error.Message); }
             }
+            issues.AddRange(AudioSceneModule.Issues(data));
             return issues.Distinct();
         }
         internal static void Mixer(AudioMixer mixer) {
@@ -120,6 +121,7 @@ namespace RiseOn.Audio.Editor {
                 if (audit && owner is AudioSource source) issues.Add(path + ": Direct AudioSource " + source.name + "; playOnAwake=" + source.playOnAwake + "; route=" + (source.outputAudioMixerGroup ? source.outputAudioMixerGroup.name : "None") + "; resource=" + (source.resource ? source.resource.name : "Missing") + ". Review ownership and duplicate playback.");
                 using var serialized = new SerializedObject(owner); var property = serialized.GetIterator();
                 while (property.Next(true)) {
+                    if (!AudioSceneModule.Inspect(owner, property)) continue;
                     if (property.type is "SfxKey" or "MusicKey") {
                         string guid = property.FindPropertyRelative("guid")?.stringValue;
                         if (!string.IsNullOrEmpty(guid)) {
