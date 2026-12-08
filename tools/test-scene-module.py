@@ -1,7 +1,6 @@
 """Compile and test Audio with an optional Scene package in an isolated Unity project."""
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -47,7 +46,7 @@ def main():
     reports = project.parent / (project.name + '-reports')
     reports.mkdir(parents=True, exist_ok=True)
     if not args.resume:
-        code = run_unity(args.unity, ['-batchmode', '-nographics', '-createProject', str(project), '-quit'], reports / 'create.log', args.timeout)
+        code = run_unity(args.unity, ['-batchmode', '-nographics', '-job-worker-count', '2', '-createProject', str(project), '-quit'], reports / 'create.log', args.timeout)
         if code:
             raise RuntimeError('Unity could not create the isolated project; inspect create.log.process.json')
     (project / '.audio-module-matrix').write_text(args.scene, encoding='ascii')
@@ -85,7 +84,7 @@ def main():
         copy_source(source, destination)
         dependencies[name] = 'file:' + destination.as_posix()
     if args.scene == 'with' and 'com.riseon.scene' not in dependencies:
-        dependencies['com.riseon.scene'] = '2.0.1'
+        dependencies['com.riseon.scene'] = '3.0.0'
     if args.debug == 'with' and 'com.riseon.debug' not in dependencies:
         dependencies['com.riseon.debug'] = '3.0.1'
     manifest = {'dependencies': dependencies,
@@ -98,6 +97,25 @@ def main():
     (project / 'ProjectSettings').mkdir(exist_ok=True)
     if not args.resume and not args.no_odin:
         shutil.copytree(args.odin_source, project / 'Assets/Plugins/Sirenix')
+    # The source project can have optional Odin integrations already enabled.
+    # Keep only integrations whose Unity package is in this consumer's graph.
+    required = set(dependencies)
+    for source in sources.values():
+        required.update(json.loads((source / 'package.json').read_text('utf-8-sig')).get('dependencies', {}))
+    modules = project / 'Assets/Plugins/Sirenix/Odin Inspector/Modules'
+    for module, package in {'Unity.Addressables': 'com.unity.addressables', 'Unity.Localization': 'com.unity.localization'}.items():
+        enabled = modules / module
+        if package in required or not enabled.exists():
+            continue
+        destination = project / 'DisabledOdinModules' / module
+        assert enabled.resolve().is_relative_to(project) and destination.resolve().is_relative_to(project)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            destination = destination.with_name(module + '-' + str(len(list(destination.parent.iterdir()))))
+        shutil.move(str(enabled), str(destination))
+        meta = enabled.with_name(module + '.meta')
+        if meta.exists():
+            shutil.move(str(meta), str(destination.with_name(destination.name + '.meta')))
     settings_path = project / 'ProjectSettings/ProjectSettings.asset'
     settings = settings_path.read_text('utf8')
     if args.no_odin and ((project / 'Assets/Plugins/Sirenix').exists() or 'ODIN_INSPECTOR' in settings):
@@ -114,9 +132,8 @@ def main():
     def run(label, arguments, graphics=False):
         graphics = graphics or args.graphics
         log = reports / (label + '.log')
-        base = ['-batchmode', '-force-d3d11' if graphics else '-nographics', '-projectPath', str(project), '-logFile', str(log), *arguments]
+        base = ['-batchmode', '-job-worker-count', '2', '-force-d3d11' if graphics else '-nographics', '-projectPath', str(project), *arguments]
         print('RUN', label, flush=True)
-        base = [value for index, value in enumerate(base) if value != '-logFile' and (index == 0 or base[index - 1] != '-logFile')]
         code = run_unity(args.unity, base, log, args.timeout, cwd=project)
         text = log.read_text('utf8', errors='replace') if log.exists() else ''
         errors = re.findall(r'^.*(?:error CS\d+|Failed to load.*asset|YAML parse error|Error while reading).*$' , text, re.M)

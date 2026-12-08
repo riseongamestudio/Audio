@@ -1,2 +1,6 @@
 *.cs -text whitespace=cr-at-eol
 /tools/riseon.py -text
+/tools.meta export-ignore
+/CONTRIBUTING.md.meta export-ignore
+/riseon-pack.json.meta export-ignore
+/riseon-tooling.json.meta export-ignore
