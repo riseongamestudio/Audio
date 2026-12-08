@@ -21,11 +21,11 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 | Odin Inspector | Theo license dự án | Asset Store, cài tay | Gate assembly RiseOn và Inspector options |
 | com.riseon.utils | 6.0.0 | Registry RiseOn, package.json | Editor controls và CodeRename |
 | com.riseon.utils.pause | 1.0.2 | Registry RiseOn, package.json | Lifetime pause, handler do Audio cung cấp |
-| com.riseon.bootstrapper | 3.1.0 | Registry RiseOn, package.json | Đường boot của Audio |
+| com.riseon.bootstrapper | 4.0.0 | Registry RiseOn, package.json | Đường boot của Audio |
 | com.riseon.serializables | 3.0.1 | Registry RiseOn, package.json | EnumMap và SerNullable |
 | com.annulusgames.lit-motion | 2.0.2 | OpenUPM, package.json | Fade theo delta unscaled |
 | com.unity.modules.audio | 1.0.0 | Unity, package.json | AudioSource, AudioListener và mixer |
-| com.riseon.scene, tùy chọn | >=2.0.0 <3.0.0 | Registry RiseOn, cài riêng | Module chọn nhạc nền theo Current; không có hàng cấu hình thì không hoạt động |
+| com.riseon.scene, tùy chọn | >=3.0.0 <4.0.0 | Registry RiseOn, cài riêng | Module chọn nhạc nền theo Current; không có hàng cấu hình thì không hoạt động |
 | com.riseon.debug, tùy chọn | >=3.0.0 <4.0.0 | Registry RiseOn, cài riêng | Lệnh trong nhóm Audio ở Editor hoặc DEBUG_TOOLS |
 
 ## Cài đặt
@@ -34,7 +34,7 @@ Lập trình viên cài package từ registry bằng khai báo version dưới �
 
 <!-- riseon:self-install -->
 ```json
-{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"3.0.0"}}
+{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"4.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -128,7 +128,7 @@ Lập trình viên sửa cảnh báo ghi `AudioListener.pause` theo **PAUSE004**
 
 ## Scene music
 
-Lập trình viên cài `com.riseon.scene` major 2 rồi mở **Project Settings > RiseOn > Audio > Scene music**, cạnh cấu hình Playback. Mục luôn hiện; thiếu Scene thì bảng mờ, nêu dải version và có **Install** theo controls PackAdapters. Scene sai major hiện cảnh báo ở đầu trang với **Install supported Scene**. Audio không kéo Scene vào project qua package.json và không tạo trang settings riêng cho module.
+Lập trình viên cài `com.riseon.scene` major 3 rồi mở **Project Settings > RiseOn > Audio > Scene music**, cạnh cấu hình Playback. Mục luôn hiện; thiếu Scene thì bảng mờ, nêu dải version và có **Install** theo controls PackAdapters. Scene sai major hiện cảnh báo ở đầu trang với **Install supported Scene**. Audio không kéo Scene vào project qua package.json và không tạo trang settings riêng cho module.
 
 Lập trình viên thêm scene từ danh sách build và gán `Music` (clip/container cùng options của Audio). Mỗi scene chỉ có một hàng. Bảng rỗng giữ nguyên hành vi Audio; module không tạo observer runtime. Scene `Current` đổi thì module chọn nhạc nền dưới mọi `MusicOverride`/`PushMusic`; scene không có hàng dùng **Default music** hoặc im lặng. Additive không đổi Current nên giữ nhạc; reload cùng ID không khởi động lại bài. Lập trình viên bấm **Check MusicOverride** để tìm override, kể cả object đang inactive.
 
@@ -160,6 +160,12 @@ Người kiểm audit chọn asset/folder rồi bấm **Audit selected assets**.
 ## Lịch sử thay đổi
 
 Người nâng cấp đọc [CHANGELOG](CHANGELOG.md).
+
+## Profile khởi động
+
+Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi Apply profile keys; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
 ## Giấy phép
 

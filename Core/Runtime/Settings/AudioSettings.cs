@@ -17,8 +17,7 @@ namespace RiseOn.Audio {
         [SerializeField] internal MusicKey defaultMusic;
         [SerializeField] internal List<SceneMusicEntry> sceneMusic = new();
         [SerializeField] internal bool saveVolume = true;
-        [SerializeField] internal BootStepSettings boot = CreateBoot();
-        private static BootStepSettings CreateBoot() { var settings = new BootStepSettings(); settings.Stages.Add(new BootStageSettings("Initialize", "Preparing audio")); return settings; }
+
         [SerializeField] internal List<SfxEntry> sfx = new();
         [SerializeField] internal List<MusicEntry> music = new();
         internal void Validate() {

@@ -78,7 +78,7 @@ namespace RiseOn.Audio.Tests {
             var settings = AudioProjectSettings.Find();
             using var tree = PropertyTree.Create(settings);
             tree.UpdateTree(); var root = tree.RootProperty.Children["data"];
-            foreach (string name in new[] { "sfx", "music", "defaults", "boot" }) {
+            foreach (string name in new[] { "sfx", "music", "defaults" }) {
                 var property = root.Children[name];
                 foreach (bool expanded in new[] { false, true }) {
                     AudioSettingsProvider.Fold(property, expanded, true);

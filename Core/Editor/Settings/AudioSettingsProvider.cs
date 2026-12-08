@@ -97,12 +97,12 @@ namespace RiseOn.Audio.Editor {
                     }
                 }
                 AudioSceneModule.Draw(settings, root.Children["sceneMusic"]);
-                using (var section = Section.Foldout("Audio.Setup", "Setup and code", open: false, onFold: (expanded, recursive) => Fold(root.Children["boot"], expanded, recursive))) {
+                using (var section = Section.Foldout("Audio.Setup", "Setup and code", open: false)) {
                     if (section.Open) {
                         root.Children["codeNamespace"].Draw(new GUIContent("Namespace"));
                         EditorGUILayout.HelpBox("Audio has no step dependencies. Enable its generated step before callers and MusicOverride; supply a volume snapshot first when automatic saving is off.", MessageType.Info);
-                        if (GUILayout.Button("Enable Audio boot step")) Run(() => settings.Change("Enable Audio boot step", () => settings.data.boot.Enabled = true));
-                        root.Children["boot"].Draw(new GUIContent("Boot step"));
+                        if (GUILayout.Button("Configure Audio boot profile")) RiseOn.Bootstrapper.Editor.BootSettingsNavigation.Open(AudioSdk.Boot);
+
                         if (GUILayout.Button("Open Bootstrapper settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
                     }
                 }

@@ -28,7 +28,6 @@ namespace RiseOn.Audio.Editor {
             Directory.CreateDirectory(Folder + "/Editor"); Directory.CreateDirectory(Folder + "/Resources"); Directory.CreateDirectory(Folder + "/Generated"); AssetDatabase.Refresh();
             if (!AssetDatabase.CopyAsset(template, Folder + "/Audio.mixer")) throw new IOException("Could not copy the Audio mixer template.");
             var asset = CreateInstance<AudioProjectSettings>(); asset.data.mixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>(Folder + "/Audio.mixer");
-            asset.data.boot.Enabled = false;
             AssetDatabase.CreateAsset(asset, Path); Undo.RegisterCreatedObjectUndo(asset, "Create Audio setup"); DeferredSave.Request(asset); return asset;
         }
         internal void Change(string action, Action change) { Undo.RecordObject(this, action); change(); EditorUtility.SetDirty(this); DeferredSave.Request(this); }

@@ -22,7 +22,7 @@ namespace RiseOn.Audio.Tests {
             AudioSdk.Shutdown(); PlayerPrefs.DeleteKey(AudioManager.PrefsKey);
             settings = UnityEngine.Object.Instantiate(AudioSettings.Load()); settings.data.maximum = 3; settings.data.preallocated = 1; settings.data.musicFade = 0.1f;
             settings.data.sfx.Clear(); settings.data.music.Clear();
-            settings.data.defaults = new SfxOptions { Cooldown = 0f }; settings.data.defaultMusic = default; settings.data.boot.Enabled = true;
+            settings.data.defaults = new SfxOptions { Cooldown = 0f }; settings.data.defaultMusic = default;
             first = AudioClip.Create("A", 441000, 1, 44100, false); second = AudioClip.Create("B", 441000, 1, 44100, false);
             listener = new GameObject("Audio test listener"); listener.AddComponent<AudioListener>();
             var host = new GameObject("Audio test"); manager = host.AddComponent<AudioManager>(); AudioSdk.manager = manager; manager.Initialize(settings);

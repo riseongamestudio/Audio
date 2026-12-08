@@ -6,25 +6,7 @@ using RiseOn.Bootstrapper;
 using UnityEngine;
 namespace RiseOn.Audio {
     public sealed class AudioBootStep : BootStep {
-        #if UNITY_EDITOR
-        internal static Func<(BootStepSettings Settings, UnityEngine.Object Owner)> editorSettings;
-#endif
-        public override BootStepSettings Settings {
-            get {
-#if UNITY_EDITOR
-                if (!Application.isPlaying && editorSettings != null) return editorSettings().Settings;
-#endif
-                return AudioSettings.Load().data.boot;
-            }
-        }
-        public override UnityEngine.Object SettingsOwner {
-            get {
-#if UNITY_EDITOR
-                if (!Application.isPlaying && editorSettings != null) return editorSettings().Owner;
-#endif
-                return AudioSettings.Load();
-            }
-        }
+        public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings(); settings.Stages.Add(new BootStageSettings("Initialize", "Preparing audio")); return settings; }
         public override bool CanRetry => true;
         public override void Declare(BootDeclaration declaration) { declaration.Stages<AudioStage>(); }
         public override IEnumerable<string> Validate() {

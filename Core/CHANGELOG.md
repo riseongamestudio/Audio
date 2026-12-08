@@ -4,6 +4,16 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-08
+
+
+- Scene music dùng Scene major 3 cùng đợt: asmdef, UI range/Install, fixture và ma trận compile thống nhất; module không bị tắt ngầm khi nâng Scene.
+
+### Thay đổi
+
+- Dev cấu hình lịch boot theo profile của Bootstrapper 4.0.0; pack khai mặc định qua `CreateDefaults()` và giữ cấu hình nghiệp vụ riêng.
+- Consumer nhận lỗi rõ khi chờ trước kích hoạt hoặc khi profile tắt step; dependency RiseOn khớp các version đã kiểm trong sandbox local.
+
 ## [3.0.0] - 2026-12-08
 
 ### Thay đổi

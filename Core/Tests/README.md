@@ -10,7 +10,7 @@ Người bảo trì dùng .NET SDK 8.0.408 và `Core/tools~/build-generator.ps1 
 
 Người kiểm không coi test managed hoặc compile player là bằng chứng nghe được trên Android/iOS, interruption native hoặc benchmark CPU/GC. Người kiểm cần nghe clip/ARC, pause/resume theo OS và chụp Unity Audio Profiler trên thiết bị đích khi tích hợp game.
 
-Người bảo trì dùng Serializables 3.0.1, Utils 5.1.3, Pause 1.0.2 và Bootstrapper 3.1.0 khi kiểm bản này. Module Debug hỗ trợ major 3; module Scene hỗ trợ major 2. Bảng scene music rỗng không cần asset hay bước setup bổ sung.
+Người bảo trì dùng Serializables 3.0.1, Utils 6.0.0, Pause 1.0.2 và Bootstrapper 4.0.0 khi kiểm bản này. Module Debug hỗ trợ major 3; module Scene hỗ trợ major 3. Bảng scene music rỗng không cần asset hay bước setup bổ sung.
 
 
 ## Ma trận Scene tùy chọn
@@ -22,7 +22,7 @@ python tools/test-scene-module.py --unity '<Unity.exe>' --odin-source '<Sirenix>
 python tools/test-scene-module.py --unity '<Unity.exe>' --odin-source '<Sirenix>' --hiddendesk '<upm>/tools/hiddendesk/hiddendesk.ps1' --output '<temporary>/audio-without-scene' --scene without
 ```
 
-Người kiểm dependency đang phát triển thêm `--local-root <thư mục clone các repo>`; script đọc riseon-pack.json và chép closure dependency sang LocalPackages. Mặc định CI lấy dependency registry đúng version; profile with cài Scene 2.0.1, profile without không cài Scene. Script chép Audio bằng bytes, không chạy trên game hay sửa source dependency. Người kiểm thêm `--extra-source <Data/Core>` hoặc `<Achievement/Core>` để chạy cả test các package đó khi cần; không thêm Cloud.
+Người kiểm dependency đang phát triển thêm `--local-root <thư mục clone các repo>`; script đọc riseon-pack.json và chép closure dependency sang LocalPackages. Mặc định CI lấy dependency registry đúng version; profile with cài Scene 3.0.0, profile without không cài Scene. Script chép Audio bằng bytes, không chạy trên game hay sửa source dependency. Người kiểm thêm `--extra-source <Data/Core>` hoặc `<Achievement/Core>` để chạy cả test các package đó khi cần; không thêm Cloud.
 
 Người kiểm nhận log/XML/compile JSON tại thư mục `<output>-reports`. Lượt compile xác nhận DLL Audio.Scene có/không trong Editor, Android và iOS, sau đó chạy test lõi EditMode/PlayMode ở cả hai profile. Profile with chuẩn bị fixture scene sau test lõi rồi kiểm mapping, fallback/default None, override, additive, reload và không cấu hình. Core tests kiểm mapping bằng kiểu Audio, giữ resource/Gain=0, serialization, Undo/Redo khi sửa bảng hiện tại và major không hỗ trợ. Test vẽ/PlayMode chạy qua HiddenDesk với `-force-d3d11`; mỗi process có timeout.
 

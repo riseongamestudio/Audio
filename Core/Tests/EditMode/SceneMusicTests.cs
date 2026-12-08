@@ -45,7 +45,7 @@ namespace RiseOn.Audio.Tests {
             settings.data.sceneMusic.Add(new SceneMusicEntry { sceneGuid = First, music = new Music(clip, new MusicOptions { Gain = gain }) });
             Assert.Throws<ArgumentOutOfRangeException>(() => SceneMusicEntry.Validate(settings.data.sceneMusic));
         }
-        [TestCase("2.0.1+build.1", true), TestCase("2.1.0-preview.1", true), TestCase("2.0.0-preview.1", false), TestCase("2.0.0", true), TestCase("2.9.99", true), TestCase("1.9.9", false), TestCase("3.0.0", false), TestCase("invalid", false)]
+        [TestCase("3.0.1+build.1", true), TestCase("3.1.0-preview.1", true), TestCase("3.0.0-preview.1", false), TestCase("3.0.0", true), TestCase("3.9.99", true), TestCase("2.9.9", false), TestCase("4.0.0", false), TestCase("invalid", false)]
         public void SupportedMajorMatchesModuleGate(string version, bool supported) {
             Assert.That(AudioSceneModule.Supports(version), Is.EqualTo(supported));
             Assert.That(AudioSceneModule.PackageIssue(version) == null, Is.EqualTo(supported));

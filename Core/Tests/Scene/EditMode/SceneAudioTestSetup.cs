@@ -51,7 +51,6 @@ namespace RiseOn.Audio.Scene.Tests {
                 authoring.data.music.Add(new MusicEntry { guid = key, key = "Default", sound = new Music(AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "/Resources/AudioSceneTests/Default.wav")) });
                 authoring.data.defaultMusic = new MusicKey(key);
                 authoring.data.musicFade = 0;
-                authoring.data.boot.Enabled = true;
                 AudioCompiler.Apply(authoring);
                 RiseOn.Scene.Editor.SceneBuild.Generate();
                 AssetDatabase.SaveAssets(); AssetDatabase.Refresh();

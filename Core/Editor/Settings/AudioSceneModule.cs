@@ -15,7 +15,7 @@ namespace RiseOn.Audio.Editor {
     [InitializeOnLoad]
     internal static class AudioSceneModule {
         internal const string Package = "com.riseon.scene";
-        internal const string Range = ">=2.0.0 <3.0.0";
+        internal const string Range = ">=3.0.0 <4.0.0";
         private static readonly PackAdapter scene = new("Scene", Package, "../Scene");
         private static readonly PackAdapters adapters = new(typeof(AudioProjectSettings), scene);
         private static readonly SectionRows rows = new();
@@ -30,7 +30,7 @@ namespace RiseOn.Audio.Editor {
         private static void ClearAudit() { warnings = Array.Empty<string>(); }
 
         internal static bool Supports(string version) {
-            var match = Regex.Match(version ?? "", @"^(2)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$");
+            var match = Regex.Match(version ?? "", @"^(3)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$");
             return match.Success && !(match.Groups[2].Value is "0" && match.Groups[3].Value is "0" && match.Groups[4].Success);
         }
 
@@ -43,7 +43,7 @@ namespace RiseOn.Audio.Editor {
             string issue = PackageIssue(PackageInfo.FindForPackageName(Package)?.version);
             if (issue != null) {
                 EditorGUILayout.HelpBox(issue, MessageType.Warning);
-                if (GUILayout.Button("Install supported Scene")) PackageJobs.Change("Installing Scene", new[] { Package + "@2.0.1" }, null);
+                if (GUILayout.Button("Install supported Scene")) PackageJobs.Change("Installing Scene", new[] { Package + "@3.0.0" }, null);
             }
             foreach (string warning in warnings) {
                 EditorGUILayout.HelpBox(warning, MessageType.Warning);
@@ -123,7 +123,7 @@ namespace RiseOn.Audio.Editor {
                     // A registry install is pinned to the supported major; local installs use PackAdapters' sibling lookup.
                     var local = PackageInfo.FindForAssembly(typeof(AudioProjectSettings).Assembly)?.source is UnityEditor.PackageManager.PackageSource.Local;
                     var versions = row.Versions?.Where(Supports).ToArray();
-                    string latest = versions?.FirstOrDefault() ?? "2.0.1";
+                    string latest = versions?.FirstOrDefault() ?? "3.0.0";
                     PackageRow.Draw(EditorGUILayout.GetControlRect(), local && row.Install != null ? row : new PackageRow("Scene", null, latest, () => Install(latest), null, versions: versions, installVersion: Install));
                 }
             }
