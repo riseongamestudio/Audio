@@ -1,0 +1,34 @@
+name: Audio optional Scene module
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unity:
+    # The licensed runner supplies Unity 6000.3.19f1 (Android/iOS modules),
+    # Odin and the UPM HiddenDesk launcher through these environment paths.
+    runs-on: [self-hosted, Windows, riseon-unity]
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [with, without]
+        odin: [with, without]
+        debug: [with, without]
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $profile = if ('${{ matrix.odin }}' -eq 'without') { @('--no-odin') } else { @('--graphics') }
+          python tools/test-scene-module.py `
+            --unity "$env:RISEON_UNITY" `
+            --odin-source "$env:RISEON_ODIN_SOURCE" `
+            --hiddendesk "$env:RISEON_HIDDENDESK" `
+            --output "$env:RUNNER_TEMP/audio-scene-${{ matrix.scene }}-odin-${{ matrix.odin }}-debug-${{ matrix.debug }}-${{ github.run_id }}-${{ github.run_attempt }}" `
+            --scene ${{ matrix.scene }} `
+            --debug ${{ matrix.debug }} `
+            --timeout 600 @profile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-scene-${{ matrix.scene }}-odin-${{ matrix.odin }}-debug-${{ matrix.debug }}
+          path: ${{ runner.temp }}/audio-scene-${{ matrix.scene }}-odin-${{ matrix.odin }}-debug-${{ matrix.debug }}-${{ github.run_id }}-${{ github.run_attempt }}-reports

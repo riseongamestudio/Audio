@@ -10,3 +10,6 @@ jobs:
           dotnet-version: 8.0.408
       - shell: pwsh
         run: ./Core/tools~/build-generator.ps1 -Check
+      - name: Execute the generator contract explicitly
+        shell: pwsh
+        run: dotnet run --project Core/Generator~/Tests/GeneratorChecks.csproj --configuration Release --no-restore

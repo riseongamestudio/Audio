@@ -1,5 +1,5 @@
 # RiseOn Audio
 
-Lập trình viên Unity dùng [Core](Core/README.md) để phát SFX 2D và nhạc theo lifetime qua `com.riseon.audio`.
+Lập trình viên Unity dùng [Core](Core/README.md) để phát SFX 2D và nhạc theo lifetime qua `com.riseon.audio` 3.0.0. Module Scene music nằm trong cùng package, chỉ biên dịch khi có `com.riseon.scene` major 2; Audio không khai dependency Scene.
 
-Người bảo trì dùng [CONTRIBUTING](CONTRIBUTING.md) và `Core/tools~/build-generator.ps1` để kiểm package và đối chiếu DLL analyzer. Lập trình viên dùng [Scene](Scene/README.md) để chọn nhạc nền theo Current qua adapter tùy chọn `com.riseon.audio.scene`; package lõi không phụ thuộc Scene.
+Người bảo trì dùng [CONTRIBUTING](CONTRIBUTING.md), `Core/tools~/build-generator.ps1` và [hướng dẫn kiểm](Core/Tests/README.md) để kiểm package/analyzer cùng hai profile có và không có Scene.
