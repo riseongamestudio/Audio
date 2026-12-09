@@ -23,7 +23,7 @@ jobs:
             --unity "$env:RISEON_UNITY" `
             --odin-source "$env:RISEON_ODIN_SOURCE" `
             --hiddendesk "$env:RISEON_HIDDENDESK" `
-            --output "$env:RUNNER_TEMP/u-${{ github.run_id }}-${{ github.run_attempt }}" `
+            --output "$env:RUNNER_TEMP/u" `
             --scene ${{ matrix.scene }} `
             --debug ${{ matrix.debug }} `
             --timeout 600 @profileArgs
@@ -31,4 +31,4 @@ jobs:
         if: always()
         with:
           name: audio-scene-${{ matrix.scene }}-odin-${{ matrix.odin }}-debug-${{ matrix.debug }}
-          path: ${{ runner.temp }}/u-${{ github.run_id }}-${{ github.run_attempt }}-reports
+          path: ${{ runner.temp }}/u-reports
