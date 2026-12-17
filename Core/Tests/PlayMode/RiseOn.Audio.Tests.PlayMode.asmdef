@@ -3,10 +3,10 @@
   "rootNamespace": "RiseOn.Audio.Tests.PlayMode",
   "references": [
     "RiseOn.Audio",
-    "RiseOn.Utils.Pause",
-    "RiseOn.Serializables",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Bootstrapper.Testing",
+    "RiseOn.Core.Pause",
+    "RiseOn.Serialization",
+    "RiseOn.Bootstrap",
+    "RiseOn.Bootstrap.Testing",
     "RiseOn.Audio.Editor"
   ],
   "defineConstraints": [

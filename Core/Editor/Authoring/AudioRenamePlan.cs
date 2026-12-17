@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 namespace RiseOn.Audio.Editor {
     // CodeRename binds symbols; this combines its frozen edits when both key types share a file.
     // Utils 5.1.1 exposes Paths but no multi-type plan API. This Editor-only reader fails on schema drift.

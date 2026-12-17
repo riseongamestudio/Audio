@@ -14,14 +14,14 @@ internal static class Program {
 namespace UnityEngine { public class AudioSource { public float volume {get;set;} public void Play(){} public void PlayOneShot(object clip){} public void Pause(){} } public static class AudioListener { public static bool pause {get;set;} public static float volume {get;set;} } }
 namespace UnityEngine.Audio { public class AudioMixer { public bool SetFloat(string name, float value){return true;} } }
 namespace RiseOn.Audio { public struct SfxKey { public SfxKey(string guid){} } public struct MusicKey { public MusicKey(string guid){} } public static class AudioSdk { public static void PlaySfx(object resource) {} } }
-namespace RiseOn.Utils.Pause { public interface IAudioPauseHandler { } }";
+namespace RiseOn.Core.Pause { public interface IAudioPauseHandler { } }";
     private static MetadataReference contract;
     private static int Main(string[] args) {
         try {
             contract = Emit(Compile("RiseOn.Audio", Stub, framework));
             foreach (string body in new[] { "s.Play();", "s.PlayOneShot(null);", "s.Pause();", "s.volume=1;", "s.volume+=1;", "s.volume++;", "UnityEngine.AudioListener.volume=1;", "m.SetFloat(\"UserMaster\",1);", "m.SetFloat(value:1,name:\"UserSfx\");", "const string p=\"UserMusic\"; m.SetFloat(p,1);" }) Check(Analyze(body).Length is 1, "diagnoses " + body);
             foreach (string body in new[] { "UnityEngine.AudioListener.pause=true;", "UnityEngine.AudioListener.pause &= false;", "m.SetFloat(\"EffectWet\",1);", "float v=s.volume;", "RiseOn.Audio.AudioSdk.PlaySfx(new object());" }) Check(Analyze(body).Length is 0, "allows " + body);
-            foreach (string assembly in new[] { "RiseOn.Audio", "RiseOn.Audio.Editor", "RiseOn.Audio.Debug", "RiseOn.Utils", "RiseOn.Utils.Pause" }) Check(Analyze("s.Play();", assembly).Length is 0, "exemption " + assembly);
+            foreach (string assembly in new[] { "RiseOn.Audio", "RiseOn.Audio.Editor", "RiseOn.Audio.Debug", "RiseOn.Core", "RiseOn.Core.Pause" }) Check(Analyze("s.Play();", assembly).Length is 0, "exemption " + assembly);
             Check(Analyze("s.Play();", "RiseOn.Ads").Length is 1, "Ads is not exempt");
             Check(Analyze("s.Play();", "RiseOn.Audio.FakeGame").Length is 1, "unknown assembly suffix is not exempt");
             foreach (string body in new[] { "s.Pause();", "UnityEngine.AudioListener.pause=true;" }) Check(Adapter(body).Length is 0, "adapter owns pause: " + body);
@@ -56,7 +56,7 @@ namespace RiseOn.Utils.Pause { public interface IAudioPauseHandler { } }";
         return compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new AudioAnalyzer())).GetAnalyzerDiagnosticsAsync().Result;
     }
     private static ImmutableArray<Diagnostic> Adapter(string body) {
-        var compilation = Compile("Game", "class Adapter : RiseOn.Utils.Pause.IAudioPauseHandler { void Go(UnityEngine.AudioSource s){" + body + "} }", framework.Concat(new[] { contract }).ToArray());
+        var compilation = Compile("Game", "class Adapter : RiseOn.Core.Pause.IAudioPauseHandler { void Go(UnityEngine.AudioSource s){" + body + "} }", framework.Concat(new[] { contract }).ToArray());
         return compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new AudioAnalyzer())).GetAnalyzerDiagnosticsAsync().Result;
     }
     private static CSharpCompilation Compile(string name, string source, MetadataReference[] references) { return CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp9, preprocessorSymbols: new[] { "ODIN_INSPECTOR" })) }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)); }

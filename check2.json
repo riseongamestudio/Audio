@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "toolingRevision": 1,
+  "source": "worktree",
+  "ok": false,
+  "exitCode": 3,
+  "networkChecked": false,
+  "packages": [
+    {
+      "name": "com.riseon.audio",
+      "version": "5.0.0",
+      "path": "."
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "E_TEST_WORKFLOW",
+      "path": "Generator~/Tests/GeneratorChecks.csproj",
+      "message": "Test/contract project has no push workflow executing dotnet run or a supported dotnet test runner",
+      "severity": "error",
+      "line": 1,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Editor/Authoring/AudioCode.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 11,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Editor/Authoring/AudioKeyMigration.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 18,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Editor/Settings/AudioSceneModule.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 68,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Editor/Settings/AudioSettingsProvider.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 30,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Editor/Settings/SoundDrawer.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 44,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Editor/Validation/AudioValidator.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 30,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Generator~/Tests/Program.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 14,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Generator~/Tests/Program.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 50,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/AudioSdk/AudioSdk.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 8,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/AudioSdk/AudioSdk.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 52,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Bootstrap/AudioBootStep.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 14,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Catalog/MusicKey.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 5,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Catalog/SfxKey.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 5,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Debug/AudioCommands.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 34,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Music/MusicOverride.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 3,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Runtime/Playback/AudioManager.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 186,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Playback/Handles.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 3,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Resources/Sfx.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 8,
+      "byte_offset": null
+    },
+    {
+      "code": "R_PUBLIC_API",
+      "path": "Runtime/Settings/AudioSettingsSnapshot.cs",
+      "message": "Record consumers or intended extension contract for public types",
+      "severity": "review",
+      "line": 3,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Tests/EditMode/AudioTestSetup.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 56,
+      "byte_offset": null
+    },
+    {
+      "code": "R_FAILURE",
+      "path": "Tests/Scene/EditMode/SceneAudioTestSetup.cs",
+      "message": "Review error handling/timeouts and failure table",
+      "severity": "review",
+      "line": 59,
+      "byte_offset": null
+    },
+    {
+      "code": "R_DEP_OFFLINE",
+      "path": "package.json",
+      "message": "Registry dependency closure was not checked; release requires online verification",
+      "severity": "review",
+      "line": 1,
+      "byte_offset": null
+    }
+  ]
+}

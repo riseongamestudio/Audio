@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using Sirenix.Utilities.Editor;
@@ -101,7 +101,7 @@ namespace RiseOn.Audio.Editor {
                     if (section.Open) {
                         root.Children["codeNamespace"].Draw(new GUIContent("Namespace"));
                         EditorGUILayout.HelpBox("Audio has no step dependencies. Enable its generated step before callers and MusicOverride; supply a volume snapshot first when automatic saving is off.", MessageType.Info);
-                        if (GUILayout.Button("Configure Audio boot profile")) RiseOn.Bootstrapper.Editor.BootSettingsNavigation.Open(AudioSdk.Boot);
+                        if (GUILayout.Button("Configure Audio boot profile")) RiseOn.Bootstrap.Editor.BootSettingsNavigation.Open(AudioSdk.Boot);
 
                         if (GUILayout.Button("Open Bootstrapper settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
                     }

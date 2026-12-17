@@ -8,13 +8,13 @@ using System.Threading.Tasks;
 using Object = UnityEngine.Object;
 using System.Linq;
 using NUnit.Framework;
-using RiseOn.Bootstrapper.Testing;
+using RiseOn.Bootstrap.Testing;
 using RiseOn.Scene;
 using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace RiseOn.Audio.Scene.Tests {
-    [PrebuildSetup("RiseOn.Bootstrapper.Testing.BootTestSetup, RiseOn.Bootstrapper.Testing.Editor")]
+    [PrebuildSetup("RiseOn.Bootstrap.Testing.BootTestSetup, RiseOn.Bootstrap.Testing.Editor")]
     public sealed class SceneAudioPlaybackTests {
         private FieldInfo barrier;
         private object previousBarrier;

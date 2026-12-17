@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -56,7 +56,7 @@ namespace RiseOn.Audio.Editor {
         }
         internal static void Resource(AudioResource resource, bool music) {
             AudioValidation.Resource(resource); if (resource is AudioClip clip) { if (clip.loadState is AudioDataLoadState.Failed) throw new InvalidOperationException("Audio clip failed to load: " + clip.name); return; }
-            if (!Application.unityVersion.StartsWith("6000.3.", StringComparison.Ordinal) || resource.GetType().FullName is not "UnityEngine.Audio.AudioRandomContainer") throw new InvalidOperationException("Unsupported ARC schema: " + resource.name);
+            if (!Application.unityVersion.StartsWith("6000.7.", StringComparison.Ordinal) || resource.GetType().FullName is not "UnityEngine.Audio.AudioRandomContainer") throw new InvalidOperationException("Unsupported ARC schema: " + resource.name);
             using var serialized = new SerializedObject(resource);
             var elements = serialized.FindProperty("m_Elements");
             if (elements == null || !elements.isArray) throw new InvalidOperationException("Unsupported ARC schema: elements.");

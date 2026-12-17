@@ -5,9 +5,9 @@
     "RiseOn.Audio.Scene",
     "RiseOn.Audio",
     "RiseOn.Scene.Core",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Bootstrapper.Testing",
-    "RiseOn.Serializables",
+    "RiseOn.Bootstrap",
+    "RiseOn.Bootstrap.Testing",
+    "RiseOn.Serialization",
     "RiseOn.Scene",
     "RiseOn.Audio.Editor"
   ],

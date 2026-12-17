@@ -1,6 +1,6 @@
 ﻿using System;
-using RiseOn.Utils.Editor;
-using RiseOn.Serializables;
+using RiseOn.Core.Editor;
+using RiseOn.Serialization;
 using UnityEngine.Audio;
 using Sirenix.OdinInspector.Editor;
 using Sirenix.Utilities.Editor;

@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   unity:
-    # The licensed runner supplies Unity 6000.3.19f1 (Android/iOS modules),
+    # The licensed runner supplies Unity 6000.7.19f1 (Android/iOS modules),
     # Odin and the UPM HiddenDesk launcher through these environment paths.
     runs-on: [self-hosted, Windows, riseon-unity]
     timeout-minutes: 90

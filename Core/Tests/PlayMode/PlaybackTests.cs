@@ -5,14 +5,14 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Bootstrapper;
-using RiseOn.Bootstrapper.Testing;
-using RiseOn.Utils.Pause;
+using RiseOn.Bootstrap;
+using RiseOn.Bootstrap.Testing;
+using RiseOn.Core.Pause;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.TestTools;
 namespace RiseOn.Audio.Tests {
-    [PrebuildSetup("RiseOn.Bootstrapper.Testing.BootTestSetup, RiseOn.Bootstrapper.Testing.Editor")]
+    [PrebuildSetup("RiseOn.Bootstrap.Testing.BootTestSetup, RiseOn.Bootstrap.Testing.Editor")]
     public sealed class PlaybackTests {
         private AudioManager manager;
         private AudioSettings settings;

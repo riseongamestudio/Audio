@@ -1,4 +1,4 @@
-# RiseOn Audio
+﻿# RiseOn Audio
 
 Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn voice, quản lý nhạc theo lifetime và lưu âm lượng theo thiết bị. Lập trình viên game giữ quyền chọn lúc phát, pitch và thời điểm hủy owner.
 
@@ -17,12 +17,12 @@ Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn 
 
 | Người cài cần | Phiên bản | Cách có | Dùng cho |
 |---|---|---|---|
-| Unity | 6000.3 | Unity Hub | API audio và schema ARC Unity 6.3 |
+| Unity | 6000.7 | Unity Hub | API audio và schema ARC Unity 6.3 |
 | Odin Inspector | Theo license dự án | Asset Store, cài tay | Gate assembly RiseOn và Inspector options |
-| com.riseon.utils | 6.0.0 | Registry RiseOn, package.json | Editor controls và CodeRename |
-| com.riseon.utils.pause | 1.0.2 | Registry RiseOn, package.json | Lifetime pause, handler do Audio cung cấp |
-| com.riseon.bootstrapper | 4.0.0 | Registry RiseOn, package.json | Đường boot của Audio |
-| com.riseon.serializables | 3.0.1 | Registry RiseOn, package.json | EnumMap và SerNullable |
+| com.riseon.core | 6.0.0 | Registry RiseOn, package.json | Editor controls và CodeRename |
+| com.riseon.core.pause | 1.0.2 | Registry RiseOn, package.json | Lifetime pause, handler do Audio cung cấp |
+| com.riseon.bootstrap | 4.0.0 | Registry RiseOn, package.json | Đường boot của Audio |
+| com.riseon.serialization | 3.0.1 | Registry RiseOn, package.json | EnumMap và SerNullable |
 | com.annulusgames.lit-motion | 2.0.2 | OpenUPM, package.json | Fade theo delta unscaled |
 | com.unity.modules.audio | 1.0.0 | Unity, package.json | AudioSource, AudioListener và mixer |
 | com.riseon.scene, tùy chọn | >=3.0.0 <4.0.0 | Registry RiseOn, cài riêng | Module chọn nhạc nền theo Current; không có hàng cấu hình thì không hoạt động |
@@ -34,7 +34,7 @@ Lập trình viên cài package từ registry bằng khai báo version dưới �
 
 <!-- riseon:self-install -->
 ```json
-{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"4.0.0"}}
+{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"5.0.0"}}
 ```
 <!-- /riseon:self-install -->
 
@@ -52,7 +52,7 @@ Lập trình viên thêm OpenUPM cho LitMotion và dependency của nó:
 
 Lập trình viên đang phát triển cài `"com.riseon.audio":"file:D:/Unity/Projects/Audio/Core"`; lập trình viên dùng Git cài URL `https://github.com/riseongamestudio/Audio.git?path=/Core`. Các dependency lấy từ registry đã khai trong manifest.
 
-Lập trình viên dùng asmdef thêm reference `RiseOn.Audio`; code khởi tạo nullable options cần reference `RiseOn.Serializables`, còn caller pause cần `RiseOn.Utils.Pause`.
+Lập trình viên dùng asmdef thêm reference `RiseOn.Audio`; code khởi tạo nullable options cần reference `RiseOn.Serialization`, còn caller pause cần `RiseOn.Core.Pause`.
 
 ## Tổng quan
 
@@ -118,11 +118,11 @@ using var subscription = AudioSdk.ObserveSettings(snapshot => SaveGamePreference
 Lập trình viên cài Audio dùng duy nhất `RiseOn.Audio.AudioPauseHandler` do package cung cấp và generator Utils.Pause đăng ký; không thêm hiện thực `IAudioPauseHandler` trong game vì PAUSE002 chặn hai owner. Lập trình viên dùng mẫu handle dưới đây, không cần tự đăng ký handler. Lập trình viên dùng Utils.Pause riêng, không cài Audio, mới viết adapter audio của hệ thống mình. Lập trình viên pause bằng seam của Utils Pause, giữ từng handle hết lifetime. Audio không tạo counter pause song song. `Pause()` áp mọi nền tảng; `EditorPause()` dùng cùng cơ chế trong Editor, ngoài Editor trả handle rỗng. Gameplay và audio độc lập. Audio đóng băng playback/fade/delay, vẫn cho Stop/cancel/Dispose và nhận voice mới ở trạng thái chờ.
 
 ```csharp
-using var pause = RiseOn.Utils.Pause.IAudioPauseHandler.Pause();
+using var pause = RiseOn.Core.Pause.IAudioPauseHandler.Pause();
 await ShowPauseMenu();
 ```
 
-Lập trình viên chọn ARC **Manual** cho SFX; không override Loop và đặt Loop trong SFX defaults thành false hoặc để trống. Nhạc ARC dùng **Automatic, Loop Infinite**; Shuffle/Random yêu cầu **Offset**, Offset Time=0 và tắt randomization thời gian. Sequential tự phát theo danh sách, trigger timing/Offset không có hiệu lực trong chế độ này theo [Unity ARC reference](https://docs.unity3d.com/6000.3/Documentation/Manual/AudioRandomContainer-UI.html). ARC tự quản playlist/biến thể, Audio không sửa hoặc clone shared asset. Lập trình viên kiểm nghe trên build đích; package không bảo đảm gapless hoặc không lặp giữa nhiều source.
+Lập trình viên chọn ARC **Manual** cho SFX; không override Loop và đặt Loop trong SFX defaults thành false hoặc để trống. Nhạc ARC dùng **Automatic, Loop Infinite**; Shuffle/Random yêu cầu **Offset**, Offset Time=0 và tắt randomization thời gian. Sequential tự phát theo danh sách, trigger timing/Offset không có hiệu lực trong chế độ này theo [Unity ARC reference](https://docs.unity3d.com/6000.7/Documentation/Manual/AudioRandomContainer-UI.html). ARC tự quản playlist/biến thể, Audio không sửa hoặc clone shared asset. Lập trình viên kiểm nghe trên build đích; package không bảo đảm gapless hoặc không lặp giữa nhiều source.
 
 Lập trình viên sửa cảnh báo ghi `AudioListener.pause` theo **PAUSE004** của Utils.Pause. Lập trình viên sửa **AUD001** cho AudioSource Play/PlayOneShot/Pause, volume và UserMaster/UserMusic/UserSfx; callback của adapter IAudioPauseHandler được phép pause nguồn nhưng vẫn phải tuân thủ quyền phát và volume. Lập trình viên build mọi nền tảng dùng cùng API managed; package không chặn desktop/WebGL theo target.
 

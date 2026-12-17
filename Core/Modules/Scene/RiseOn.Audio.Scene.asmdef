@@ -4,7 +4,7 @@
   "references": [
     "RiseOn.Audio",
     "RiseOn.Scene.Core",
-    "RiseOn.Serializables",
+    "RiseOn.Serialization",
     "RiseOn.Scene"
   ],
   "defineConstraints": [
