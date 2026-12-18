@@ -1,0 +1,17 @@
+name: Audio generator checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  generator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.408
+      - name: Run generator contract tests
+        run: dotnet run --project Generator~/Tests/GeneratorChecks.csproj --configuration Release

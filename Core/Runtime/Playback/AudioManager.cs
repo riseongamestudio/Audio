@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using LitMotion;
-using RiseOn.Utils.Pause;
+using RiseOn.Core.Pause;
 using UnityEngine;
 using UnityEngine.Audio;
 

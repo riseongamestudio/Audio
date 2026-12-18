@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using Sirenix.Utilities.Editor;
@@ -38,7 +38,7 @@ namespace RiseOn.Audio.Editor {
             else settings.Change("Discard unapplied Audio settings", () => settings.data = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(entryData ?? new AudioConfiguration())));
         }
         internal static void Dispose() { tree.Dispose(); previewOwner.Stop(); }
-        private static void Run(Action action) { try { action(); error = null; } catch (ExitGUIException) { throw; } catch (Exception exception) { error = exception.Message; } RepaintUtils.Request(); }
+        private static void Run(Action action) { try { action(); error = null; } catch (ExitGUIException) { throw; } catch (Exception exception) { error = exception.Message; } RepaintUtility.Request(); }
         internal static void Draw() {
             using var previewScope = previewOwner.Bind();
             using var page = SettingsPage.Begin();
@@ -92,7 +92,7 @@ namespace RiseOn.Audio.Editor {
                         root.Children["defaults"].Draw(new GUIContent("SFX defaults"));
                         root.Children["musicFade"].Draw(new GUIContent("Music fade", "Crossfade duration in unscaled seconds."));
                         var choices = new List<(string, string)> { ("None", "") }; choices.AddRange(settings.data.music.Select(entry => (entry.key, entry.guid)));
-                        ChoiceFieldUtils.Value(new GUIContent("Default music"), choices, settings.data.defaultMusic.Guid ?? "", id => settings.Change("Set default music", () => settings.data.defaultMusic = string.IsNullOrEmpty(id) ? default : new MusicKey(id)));
+                        ChoiceFieldUtility.Value(new GUIContent("Default music"), choices, settings.data.defaultMusic.Guid ?? "", id => settings.Change("Set default music", () => settings.data.defaultMusic = string.IsNullOrEmpty(id) ? default : new MusicKey(id)));
                         root.Children["saveVolume"].Draw(new GUIContent("Save volume", "Save volume to PlayerPrefs at the end of edits. Disable when the game supplies its own initial snapshot and persistence."));
                     }
                 }
@@ -101,9 +101,9 @@ namespace RiseOn.Audio.Editor {
                     if (section.Open) {
                         root.Children["codeNamespace"].Draw(new GUIContent("Namespace"));
                         EditorGUILayout.HelpBox("Audio has no step dependencies. Enable its generated step before callers and MusicOverride; supply a volume snapshot first when automatic saving is off.", MessageType.Info);
-                        if (GUILayout.Button("Configure Audio boot profile")) RiseOn.Bootstrapper.Editor.BootSettingsNavigation.Open(AudioSdk.Boot);
+                        if (GUILayout.Button("Configure Audio boot profile")) RiseOn.Bootstrap.Editor.BootSettingsNavigation.Open(AudioSdk.Boot);
 
-                        if (GUILayout.Button("Open Bootstrapper settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
+                        if (GUILayout.Button("Open Bootstrap settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
                     }
                 }
             } finally { tree.End(); }

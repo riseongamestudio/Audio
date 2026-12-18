@@ -1,6 +1,6 @@
 # Kiểm package
 
-Người bảo trì chạy tests trong project thử riêng, cài Odin và package file: Core; manifest testables cần `com.riseon.audio` và `com.riseon.bootstrapper`. Người bảo trì chạy Unity batchmode `-executeMethod RiseOn.Audio.Tests.AudioTestSetup.Prepare` (không `-quit`) trong project thử mới trước khi chạy; công cụ từ chối ghi đè authoring không có marker fixture; tests integration dùng catalog Click/Home, clip Tone, ARC Manual/Playlist và RenameCaller trong Assets/AudioVerification, không chạy trên game đang phát triển.
+Người bảo trì chạy tests trong project thử riêng, cài Odin và package file: Core; manifest testables cần `com.riseon.audio` và `com.riseon.bootstrap`. Người bảo trì chạy Unity batchmode `-executeMethod RiseOn.Audio.Tests.AudioTestSetup.Prepare` (không `-quit`) trong project thử mới trước khi chạy; công cụ từ chối ghi đè authoring không có marker fixture; tests integration dùng catalog Click/Home, clip Tone, ARC Manual/Playlist và RenameCaller trong Assets/AudioVerification, không chạy trên game đang phát triển.
 
 Người bảo trì chạy Unity batchmode với `-runTests -testPlatform EditMode` hoặc `PlayMode -testFilter RiseOn.Audio.Tests -testResults <path> -logFile <path>`. PlayMode dùng BootTestSetup của Bootstrapper để tránh khởi động app thật. Fixture tự tạo listener riêng cho test; runtime Audio không tạo listener.
 
@@ -15,7 +15,7 @@ Người bảo trì dùng Serializables 3.0.1, Utils 6.0.0, Pause 1.0.2 và Boot
 
 ## Ma trận Scene tùy chọn
 
-Người bảo trì trên Windows chạy `tools/test-scene-module.py` từ gốc repo trong Python 3.11+, Unity 6000.3.19f1 có module Android/iOS và Odin đã có license. Mỗi profile dùng output mới nằm ngoài checkout:
+Người bảo trì trên Windows chạy `tools/test-scene-module.py` từ gốc repo trong Python 3.11+, Unity 6000.7.19f1 có module Android/iOS và Odin đã có license. Mỗi profile dùng output mới nằm ngoài checkout:
 
 ```powershell
 python tools/test-scene-module.py --unity '<Unity.exe>' --odin-source '<Sirenix>' --hiddendesk '<upm>/tools/hiddendesk/hiddendesk.ps1' --output '<temporary>/audio-with-scene' --scene with

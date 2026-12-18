@@ -7,8 +7,8 @@
     "RiseOn.Audio.Editor",
     "RiseOn.Scene.Core",
     "RiseOn.Scene.Editor",
-    "RiseOn.Serializables",
-    "RiseOn.Bootstrapper"
+    "RiseOn.Serialization",
+    "RiseOn.Bootstrap"
   ],
   "includePlatforms": [
     "Editor"

@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using RiseOn.Utils.Editor;
-using RiseOn.Utils.Editor.SearchWindow;
+using RiseOn.Core.Editor;
+using RiseOn.Core.Editor.SearchWindow;
 using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEditor.Build.Profile;
@@ -133,7 +133,7 @@ namespace RiseOn.Audio.Editor {
                         var entry = settings.data.sceneMusic[index];
                         var choices = BuildScenes.Where(item => item.enabled).Select(item => (System.IO.Path.GetFileNameWithoutExtension(item.path), AssetDatabase.AssetPathToGUID(item.path))).ToList();
                         if (entry != null && choices.All(item => item.Item2 != entry.sceneGuid)) choices.Add(("Missing scene: " + entry.sceneGuid, entry.sceneGuid));
-                        ChoiceFieldUtils.Value(new GUIContent("Scene"), choices, entry?.sceneGuid ?? "", guid => settings.Change("Set music scene", () => entry.sceneGuid = guid));
+                        ChoiceFieldUtility.Value(new GUIContent("Scene"), choices, entry?.sceneGuid ?? "", guid => settings.Change("Set music scene", () => entry.sceneGuid = guid));
                         root.Children[index].Children["music"].Draw(new GUIContent("Music"));
                     }, "Add a scene to assign its music.",
                         (from, to) => settings.Change("Reorder scene music", () => { var entry = settings.data.sceneMusic[from]; settings.data.sceneMusic.RemoveAt(from); settings.data.sceneMusic.Insert(to, entry); }),
@@ -148,7 +148,7 @@ namespace RiseOn.Audio.Editor {
 
         private static void Run(Action action) {
             try { action(); error = null; } catch (ExitGUIException) { throw; } catch (Exception exception) { error = exception.Message; }
-            RepaintUtils.Request();
+            RepaintUtility.Request();
         }
     }
 

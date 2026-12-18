@@ -3,11 +3,11 @@
   "rootNamespace": "RiseOn.Audio.Editor",
   "references": [
     "RiseOn.Audio",
-    "RiseOn.Utils",
-    "RiseOn.Utils.Editor",
-    "RiseOn.Serializables",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Bootstrapper.Editor",
+    "RiseOn.Core",
+    "RiseOn.Core.Editor",
+    "RiseOn.Serialization",
+    "RiseOn.Bootstrap",
+    "RiseOn.Bootstrap.Editor",
     "LitMotion"
   ],
   "defineConstraints": [
