@@ -1,5 +1,45 @@
 # RiseOn Audio
 
-Lập trình viên Unity dùng [Core](Core/README.md) để phát SFX 2D và nhạc theo lifetime qua `com.riseon.audio` 4.0.0. Module Scene music nằm trong cùng package, chỉ biên dịch khi có `com.riseon.scene` major 3; Audio không khai dependency Scene.
+Pooled 2D sound effects and lifetime-owned music for Unity 6000.7.0f1.
 
-Người bảo trì dùng [CONTRIBUTING](CONTRIBUTING.md), `Core/tools~/build-generator.ps1` và [hướng dẫn kiểm](Core/Tests/README.md) để kiểm package/analyzer cùng hai profile có và không có Scene.
+## Contents
+
+- Requirements
+- Installation
+- Overview
+- Quick start
+- Components
+- Change log
+- License
+
+## Requirements
+
+Install Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`. The package resolves Core, Bootstrap, Serialization and Core Pause from the RiseOn registry.
+
+## Installation
+
+<!-- riseon:self-install -->
+```json
+{"com.riseon.audio": "5.0.4"}
+```
+<!-- /riseon:self-install -->
+
+## Overview
+
+Audio settings are authored in the RiseOn Audio project settings page. Apply the catalog before entering Play Mode or building a player.
+
+## Quick start
+
+Use generated `SfxKeys` and `MusicKeys` with `AudioSdk` after applying the catalog.
+
+## Components
+
+The package provides pooled SFX playback, lifetime-owned music, scene integration and build validation.
+
+## Change log
+
+See `Core/CHANGELOG.md`.
+
+## License
+
+See `LICENSE.md`.
