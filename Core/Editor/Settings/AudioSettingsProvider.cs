@@ -103,7 +103,7 @@ namespace RiseOn.Audio.Editor {
                         EditorGUILayout.HelpBox("Audio has no step dependencies. Enable its generated step before callers and MusicOverride; supply a volume snapshot first when automatic saving is off.", MessageType.Info);
                         if (GUILayout.Button("Configure Audio boot profile")) RiseOn.Bootstrap.Editor.BootSettingsNavigation.Open(AudioSdk.Boot);
 
-                        if (GUILayout.Button("Open Bootstrapper settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
+                        if (GUILayout.Button("Open Bootstrap settings")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper");
                     }
                 }
             } finally { tree.End(); }
