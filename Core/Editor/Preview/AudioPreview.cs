@@ -18,7 +18,7 @@ namespace RiseOn.Audio.Editor {
             internal MotionHandle fade;
             internal double time, began;
         }
-        private static readonly Dictionary<int, Session> sessions = new();
+        private static readonly Dictionary<UnityEngine.EntityId, Session> sessions = new();
         private static readonly ManualMotionDispatcher dispatcher = new();
         private static double previous;
         static AudioPreview() {
@@ -61,15 +61,15 @@ namespace RiseOn.Audio.Editor {
         }
         internal static void Stop(EditorWindow owner) { if (owner) Stop(owner.GetEntityId()); }
         internal static void Stop(AudioPreviewOwner owner) {
-            foreach (int id in sessions.Where(pair => ReferenceEquals(pair.Value.owner, owner)).Select(pair => pair.Key).ToArray()) Stop(id);
+            foreach (UnityEngine.EntityId id in sessions.Where(pair => ReferenceEquals(pair.Value.owner, owner)).Select(pair => pair.Key).ToArray()) Stop(id);
         }
-        private static void Stop(int id) {
+        private static void Stop(UnityEngine.EntityId id) {
             if (!sessions.Remove(id, out var session)) return;
             session.sfx.Stop(); session.music.Dispose(); session.fade.TryCancel();
             if (sessions.Count is 0) dispatcher.Reset();
             if (session.host) { session.source.Stop(); session.source.resource = null; UnityEngine.Object.DestroyImmediate(session.host); }
         }
-        internal static void StopAll() { foreach (int id in sessions.Keys.ToArray()) Stop(id); }
+        internal static void StopAll() { foreach (UnityEngine.EntityId id in sessions.Keys.ToArray()) Stop(id); }
         private static void Update() {
             double now = EditorApplication.timeSinceStartup;
             if (!Application.isPlaying && sessions.Count > 0) dispatcher.Update(previous > 0 ? now - previous : 0);

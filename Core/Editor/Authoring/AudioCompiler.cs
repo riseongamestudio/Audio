@@ -23,7 +23,7 @@ namespace RiseOn.Audio.Editor {
             string json = Regex.Replace(JsonUtility.ToJson(data), @"\{""instanceID"":(-?\d+)\}", match => {
                 int id = int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
                 if (id is 0) return "null";
-                var asset = EditorUtility.EntityIdToObject(id);
+                var asset = EditorUtility.EntityIdToObject(UnityEngine.EntityId.FromULong(unchecked((ulong)(uint)id)));
                 if (!asset || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string guid, out long local)) throw new InvalidOperationException("Audio configuration must reference saved project assets.");
                 return guid + ":" + local.ToString(System.Globalization.CultureInfo.InvariantCulture);
             });
