@@ -1,8 +1,12 @@
-﻿# Lịch sử thay đổi
+# Lịch sử thay đổi
 
 Người tích hợp đọc file này để biết hành vi và yêu cầu nâng cấp của `com.riseon.audio`.
 
 ## [Unreleased]
+
+## [5.0.1] - 2026-12-18
+
+- Publish the Odin Inspector 4 and Unity 6.7 dependency closure.
 
 ## [5.0.0] - 2026-12-18
 
