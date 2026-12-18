@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+﻿﻿#if UNITY_EDITOR
 #pragma warning disable AUD001 // Acceptance tests inspect the Audio-owned sources.
 #pragma warning disable RSC001 // Only fixture setup uses native loading before resetting Scene ownership.
 using System;

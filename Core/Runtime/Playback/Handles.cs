@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 namespace RiseOn.Audio {
     public enum PlayStatus { Accepted, AlreadyPlaying, Cooldown, VoiceLimit, PendingLimit, Muted, ResourceFailed }
     public readonly struct PlayResult {
