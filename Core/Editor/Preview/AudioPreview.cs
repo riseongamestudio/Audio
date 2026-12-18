@@ -57,9 +57,9 @@ namespace RiseOn.Audio.Editor {
                 session.source = session.host.AddComponent<AudioSource>(); session.source.playOnAwake = false; session.source.spatialBlend = 0; session.source.ignoreListenerPause = false;
                 if (UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length is 0) session.host.AddComponent<AudioListener>();
             }
-            sessions.Add(owner.GetInstanceID(), session); return session;
+            sessions.Add(owner.GetEntityId(), session); return session;
         }
-        internal static void Stop(EditorWindow owner) { if (owner) Stop(owner.GetInstanceID()); }
+        internal static void Stop(EditorWindow owner) { if (owner) Stop(owner.GetEntityId()); }
         internal static void Stop(AudioPreviewOwner owner) {
             foreach (int id in sessions.Where(pair => ReferenceEquals(pair.Value.owner, owner)).Select(pair => pair.Key).ToArray()) Stop(id);
         }

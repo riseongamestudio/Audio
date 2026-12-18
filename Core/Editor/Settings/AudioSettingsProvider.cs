@@ -38,7 +38,7 @@ namespace RiseOn.Audio.Editor {
             else settings.Change("Discard unapplied Audio settings", () => settings.data = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(entryData ?? new AudioConfiguration())));
         }
         internal static void Dispose() { tree.Dispose(); previewOwner.Stop(); }
-        private static void Run(Action action) { try { action(); error = null; } catch (ExitGUIException) { throw; } catch (Exception exception) { error = exception.Message; } RepaintUtils.Request(); }
+        private static void Run(Action action) { try { action(); error = null; } catch (ExitGUIException) { throw; } catch (Exception exception) { error = exception.Message; } RepaintUtility.Request(); }
         internal static void Draw() {
             using var previewScope = previewOwner.Bind();
             using var page = SettingsPage.Begin();
@@ -92,7 +92,7 @@ namespace RiseOn.Audio.Editor {
                         root.Children["defaults"].Draw(new GUIContent("SFX defaults"));
                         root.Children["musicFade"].Draw(new GUIContent("Music fade", "Crossfade duration in unscaled seconds."));
                         var choices = new List<(string, string)> { ("None", "") }; choices.AddRange(settings.data.music.Select(entry => (entry.key, entry.guid)));
-                        ChoiceFieldUtils.Value(new GUIContent("Default music"), choices, settings.data.defaultMusic.Guid ?? "", id => settings.Change("Set default music", () => settings.data.defaultMusic = string.IsNullOrEmpty(id) ? default : new MusicKey(id)));
+                        ChoiceFieldUtility.Value(new GUIContent("Default music"), choices, settings.data.defaultMusic.Guid ?? "", id => settings.Change("Set default music", () => settings.data.defaultMusic = string.IsNullOrEmpty(id) ? default : new MusicKey(id)));
                         root.Children["saveVolume"].Draw(new GUIContent("Save volume", "Save volume to PlayerPrefs at the end of edits. Disable when the game supplies its own initial snapshot and persistence."));
                     }
                 }

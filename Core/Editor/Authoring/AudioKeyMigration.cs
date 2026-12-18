@@ -34,7 +34,7 @@ namespace RiseOn.Audio.Editor {
                 else {
                     string asset = AssetDatabase.GetAssetPath(selected);
                     if (string.IsNullOrEmpty(asset)) continue;
-                    foreach (string path in AssetDatabase.IsValidFolder(asset) ? AssetFindUtils.Paths("t:Object").Where(path => path.StartsWith(asset + "/", StringComparison.Ordinal)) : new[] { asset }) {
+                    foreach (string path in AssetDatabase.IsValidFolder(asset) ? AssetFindUtility.Paths("t:Object").Where(path => path.StartsWith(asset + "/", StringComparison.Ordinal)) : new[] { asset }) {
                         foreach (var value in AssetDatabase.LoadAllAssetsAtPath(path)) {
                             if (value is GameObject gameObject) foreach (var item in gameObject.GetComponentsInChildren<Component>(true)) { if (item) targets.Add(item); }
                             else if (value is ScriptableObject) targets.Add(value);
@@ -82,7 +82,7 @@ namespace RiseOn.Audio.Editor {
                     write.Data.FindProperty(write.Entry.property).boxedValue = write.Entry.music ? (object)settings.applied.Resolve(new MusicKey(write.Entry.guid)) : settings.applied.Resolve(new SfxKey(write.Entry.guid));
                     write.Data.ApplyModifiedProperties(); EditorUtility.SetDirty(write.Owner);
                     if (write.Owner is Component component) {
-                        PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+                        UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(component);
                         if (component.gameObject.scene.IsValid()) EditorSceneManager.MarkSceneDirty(component.gameObject.scene);
                     } else DeferredSave.Request(write.Owner);
                 }

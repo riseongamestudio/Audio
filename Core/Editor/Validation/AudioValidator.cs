@@ -93,7 +93,7 @@ namespace RiseOn.Audio.Editor {
             var issues = ConfigurationIssues(settings.data).ToList();
             try { AudioCompiler.ValidateApplied(settings); } catch (Exception error) { issues.Add(error.Message); }
             var roots = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path)
-                .Concat(AssetFindUtils.Paths("t:Object").Where(path => path.StartsWith("Assets/", StringComparison.Ordinal) && path.Contains("/Resources/")))
+                .Concat(AssetFindUtility.Paths("t:Object").Where(path => path.StartsWith("Assets/", StringComparison.Ordinal) && path.Contains("/Resources/")))
                 .Concat(UnityEditor.PlayerSettings.GetPreloadedAssets().Where(asset => asset).Select(AssetDatabase.GetAssetPath));
             issues.AddRange(Scan(AssetDatabase.GetDependencies(roots.Distinct().ToArray(), true), false, settings.data)); return issues;
         }
