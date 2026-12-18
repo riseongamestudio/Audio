@@ -2,7 +2,15 @@
 
 Người tích hợp đọc file này để biết hành vi và yêu cầu nâng cấp của `com.riseon.audio`.
 
-## [Unreleased]
+## [5.0.1] - 2026-12-19`r`n`r`n### Fixed`r`n`r`n- Parse Unity 6.7 serialized EntityId values as 64-bit identifiers during authoring and build validation.`r`n`r`n## [Unreleased]
+
+### Thay đổi
+
+- Audio 5.0.0 dùng Core 7.0.0, Core Pause 2.0.0, Bootstrap 5.0.0 và Serialization 4.0.0; module Scene dùng major 4. Package ID Audio và GUID asset không đổi.
+- SfxHandle công khai IsActive, SetGain(0..1), SetPitch(>0..3); đổi voice tại chỗ, giữ loop im lặng, kiểm session/generation và main thread.
+- Catalog dùng tên key chỉnh trực tiếp trên foldout, giữ trạng thái theo GUID; sửa scope/indent trang Audio và mở cấu hình Bootstrap riêng.
+- Analyzer nhận diện đúng các assembly Core, gồm RiseOn.Core.Renderer; AUD001 vẫn kiểm caller ngoài danh sách miễn.
+
 
 ## [4.0.0] - 2026-12-08
 
@@ -39,9 +47,9 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 - Dev nâng cấp bỏ tham chiếu trực tiếp tới `OverflowPolicy`; enum này là chi tiết cấu hình nội bộ, không nằm trong tham số/kết quả API consumer. Dev chỉnh giới hạn voice qua trang Audio settings; dữ liệu enum đã serialize giữ nguyên giá trị. Người phát hành dùng major vì type public của 1.x được thu hẹp thành internal.
 
-- Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 để rename trong settings (Preview/Refactor/Undo qua CodeRename) chạy tiến trình phân tích bằng GC workstation, không vượt giới hạn 60 giây ở lần chạy đầu.
+- Dev tích hợp cài `com.riseon.core` tối thiểu 5.1.3 để rename trong settings (Preview/Refactor/Undo qua CodeRename) chạy tiến trình phân tích bằng GC workstation, không vượt giới hạn 60 giây ở lần chạy đầu.
 
-- Dev tích hợp cài `com.riseon.bootstrapper` 3.0.1, `com.riseon.serializables` 3.0.0 theo bảng dependency trong README.
+- Dev tích hợp cài `com.riseon.bootstrap` 3.0.1, `com.riseon.serialization` 3.0.0 theo bảng dependency trong README.
 - Dev dùng JSON với SerRef/EnumMap đăng ký converter có factory theo Serializables 3.0.0; dữ liệu settings Unity dùng serialization của Unity.
 
 ## [1.1.1] - 2026-12-06
