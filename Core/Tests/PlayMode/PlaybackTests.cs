@@ -5,23 +5,41 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
-using RiseOn.Bootstrapper;
-using RiseOn.Bootstrapper.Testing;
-using RiseOn.Utils.Pause;
+using RiseOn.Bootstrap;
+using RiseOn.Bootstrap.Testing;
+using RiseOn.Core.Pause;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.TestTools;
 namespace RiseOn.Audio.Tests {
-    [PrebuildSetup("RiseOn.Bootstrapper.Testing.BootTestSetup, RiseOn.Bootstrapper.Testing.Editor")]
+    [PrebuildSetup("RiseOn.Bootstrap.Testing.BootTestSetup, RiseOn.Bootstrap.Testing.Editor")]
     public sealed class PlaybackTests {
         private AudioManager manager;
         private AudioSettings settings;
         private AudioClip first, second;
         private GameObject listener;
+        private string savedVolume;
+        private bool hadVolume;
+        private bool ownsFixture;
+        private float previousTimeScale;
         [UnitySetUp] public IEnumerator SetUp() {
-            AudioSdk.Shutdown(); PlayerPrefs.DeleteKey(AudioManager.PrefsKey);
-            settings = UnityEngine.Object.Instantiate(AudioSettings.Load()); settings.data.maximum = 3; settings.data.preallocated = 1; settings.data.musicFade = 0.1f;
-            settings.data.sfx.Clear(); settings.data.music.Clear();
+            var fixture = AudioSettings.Load();
+            Assert.That(fixture, Is.Not.Null, "Prepare the isolated Audio fixture before running playback tests.");
+            Assert.That(fixture.data.sfx.Count, Is.EqualTo(1), "Existing project settings were preserved.");
+            Assert.That(fixture.data.sfx[0].guid, Is.EqualTo("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+            Assert.That(fixture.data.sfx[0].key, Is.EqualTo("Click"));
+#if UNITY_EDITOR
+            Assert.That(System.IO.File.Exists("Assets/AudioVerification/AudioPackageAcceptance.txt") &&
+                System.IO.File.ReadAllText("Assets/AudioVerification/AudioPackageAcceptance.txt") == "RiseOn Audio isolated acceptance fixture", Is.True,
+                "Run playback tests only in the isolated acceptance project.");
+#endif
+            hadVolume = PlayerPrefs.HasKey(AudioManager.PrefsKey);
+            savedVolume = PlayerPrefs.GetString(AudioManager.PrefsKey, "");
+            previousTimeScale = Time.timeScale; ownsFixture = true;
+            AudioSdk.Shutdown();
+            PlayerPrefs.DeleteKey(AudioManager.PrefsKey);
+            settings = UnityEngine.Object.Instantiate(fixture); settings.data.maximum = 3; settings.data.preallocated = 1; settings.data.musicFade = 0.1f;
+            settings.data.sfx.Clear(); settings.data.music.Clear(); settings.data.saveVolume = true;
             settings.data.defaults = new SfxOptions { Cooldown = 0f }; settings.data.defaultMusic = default;
             first = AudioClip.Create("A", 441000, 1, 44100, false); second = AudioClip.Create("B", 441000, 1, 44100, false);
             listener = new GameObject("Audio test listener"); listener.AddComponent<AudioListener>();
@@ -29,7 +47,11 @@ namespace RiseOn.Audio.Tests {
             yield return null; manager.FinishBoot(null);
         }
         [UnityTearDown] public IEnumerator TearDown() {
-            Time.timeScale = 1; AudioSdk.Shutdown(); PlayerPrefs.DeleteKey(AudioManager.PrefsKey);
+            if (!ownsFixture) yield break;
+            Time.timeScale = previousTimeScale; AudioSdk.Shutdown();
+            if (hadVolume) PlayerPrefs.SetString(AudioManager.PrefsKey, savedVolume);
+            else PlayerPrefs.DeleteKey(AudioManager.PrefsKey);
+            ownsFixture = false;
             UnityEngine.Object.Destroy(settings); UnityEngine.Object.Destroy(first); UnityEngine.Object.Destroy(second); UnityEngine.Object.Destroy(listener); yield return null;
         }
 
@@ -124,6 +146,42 @@ namespace RiseOn.Audio.Tests {
             for (var i = 0; i < 3; i++) Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.Accepted));
             Assert.That(manager.Created, Is.EqualTo(3)); Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.VoiceLimit));
             AudioSdk.StopSfx(first); Assert.That(manager.Active, Is.Zero); Assert.That(manager.Created, Is.EqualTo(3)); Assert.That(manager.GetComponentsInChildren<AudioSource>().Length, Is.EqualTo(5));
+        }
+        [Test] public void SilentLoopChangesInPlaceWithoutReplayingOrChangingOtherVoices() {
+            var loop = AudioSdk.PlaySfx(first, new SfxOptions { Loop = true, Gain = 0f }).Handle;
+            var other = AudioSdk.PlaySfx(second).Handle;
+            var sources = manager.GetComponentsInChildren<AudioSource>();
+            var source = sources.Single(s => s.resource == first);
+            var neighbour = sources.Single(s => s.resource == second);
+            Assert.That(loop.IsActive && source.loop && source.volume == 0f, Is.True);
+            source.timeSamples = 22050;
+            Assert.That(loop.SetGain(.45f) && loop.SetPitch(1.15f), Is.True);
+            Assert.That(source.timeSamples, Is.GreaterThanOrEqualTo(22050));
+            Assert.That(source.volume, Is.EqualTo(.45f).Within(.0001f));
+            Assert.That(source.pitch, Is.EqualTo(1.15f).Within(.0001f));
+            Assert.That(neighbour.volume, Is.EqualTo(1f));
+            Assert.That(neighbour.pitch, Is.EqualTo(1f));
+            Assert.That(manager.Active, Is.EqualTo(2));
+            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Status, Is.EqualTo(PlayStatus.AlreadyPlaying));
+            Assert.That(loop.SetGain(0), Is.True);
+            Assert.That(loop.IsActive, Is.True);
+            loop.Stop(); other.Stop();
+        }
+        [Test] public void StaleHandleCannotRetuneReplacementAndInvalidValuesLeaveCurrentVoiceAlone() {
+            var old = AudioSdk.PlaySfx(first).Handle;
+            old.Stop();
+            var next = AudioSdk.PlaySfx(second).Handle;
+            var source = manager.GetComponentsInChildren<AudioSource>().Single(s => s.resource == second);
+            Assert.That(old.IsActive || old.SetGain(.1f) || old.SetPitch(.2f), Is.False);
+            Assert.That(default(SfxHandle).SetGain(.1f), Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => next.SetPitch(0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => next.SetGain(float.NaN));
+            Assert.Throws<ArgumentOutOfRangeException>(() => next.SetPitch(float.PositiveInfinity));
+            Assert.Throws<ArgumentOutOfRangeException>(() => next.SetGain(1.1f));
+            Assert.That(source.pitch, Is.EqualTo(1f));
+            Assert.That(source.volume, Is.EqualTo(1f));
+            AudioSdk.Shutdown();
+            Assert.That(next.IsActive || next.SetGain(.2f) || next.SetPitch(.8f), Is.False);
         }
         [Test] public void StaleAndCopiedHandleCannotStopReusedSlot() {
             var old = AudioSdk.PlaySfx(first).Handle; old.Stop(); old.Stop(); var next = AudioSdk.PlaySfx(second).Handle; old.Stop(); Assert.That(manager.Active, Is.EqualTo(1)); next.Stop(); Assert.That(manager.Active, Is.Zero); default(SfxHandle).Stop();

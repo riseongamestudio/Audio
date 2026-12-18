@@ -1,3 +1,3 @@
-# Audio tests
+# README
 
-Edit mode, play mode and scene tests for the RiseOn Audio package.
+See the Audio package documentation at the repository root.

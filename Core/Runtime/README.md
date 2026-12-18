@@ -1,3 +1,3 @@
-# Audio runtime
+# README
 
-Runtime playback and pause integration for RiseOn Audio.
+See the Audio package documentation at the repository root.

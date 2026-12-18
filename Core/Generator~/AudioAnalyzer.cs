@@ -7,7 +7,7 @@ namespace RiseOn.Audio.Generator {
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class AudioAnalyzer : DiagnosticAnalyzer {
         private static readonly DiagnosticDescriptor direct = new("AUD001", "Use RiseOn Audio ownership", "Use AudioSdk/handles and SetVolume; pause audio through IAudioPauseHandler.Pause() and dispose its handle instead of {0}", "RiseOn.Audio", DiagnosticSeverity.Warning, true);
-        private static readonly ImmutableHashSet<string> exempt = ImmutableHashSet.Create("RiseOn.Audio", "RiseOn.Audio.Editor", "RiseOn.Audio.Debug", "RiseOn.Utils", "RiseOn.Utils.Editor", "RiseOn.Utils.Pause", "RiseOn.Utils.UI", "RiseOn.Utils.Network", "RiseOn.Utils.Renderers", "RiseOn.Utils.LitMotion");
+        private static readonly ImmutableHashSet<string> exempt = ImmutableHashSet.Create("RiseOn.Audio", "RiseOn.Audio.Editor", "RiseOn.Audio.Debug", "RiseOn.Core", "RiseOn.Core.Editor", "RiseOn.Core.Pause", "RiseOn.Core.UI", "RiseOn.Core.Network", "RiseOn.Core.Renderer", "RiseOn.Core.LitMotion");
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(direct);
         public override void Initialize(AnalysisContext context) {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None); context.EnableConcurrentExecution();
@@ -22,7 +22,7 @@ namespace RiseOn.Audio.Generator {
             string owner = method.ContainingType.ToDisplayString();
             if (owner is "UnityEngine.AudioSource" && method.Name is "Play" or "PlayOneShot" or "Pause") {
                 // A pause adapter owns only the pause seam, not playback or volume.
-                if (method.Name is "Pause" && context.ContainingSymbol?.ContainingType?.AllInterfaces.Any(contract => contract.ToDisplayString() is "RiseOn.Utils.Pause.IAudioPauseHandler") is true) return;
+                if (method.Name is "Pause" && context.ContainingSymbol?.ContainingType?.AllInterfaces.Any(contract => contract.ToDisplayString() is "RiseOn.Core.Pause.IAudioPauseHandler") is true) return;
                 Report(context, method.ToDisplayString());
             }
             else if (owner is "UnityEngine.Audio.AudioMixer" && method.Name is "SetFloat") {

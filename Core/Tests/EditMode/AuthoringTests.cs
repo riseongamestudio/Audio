@@ -3,14 +3,14 @@ using System.Linq;
 using NUnit.Framework;
 using RiseOn.Audio.Editor;
 using RiseOn.Audio.Generation;
-using RiseOn.Serializables;
+using RiseOn.Serialization;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
 namespace RiseOn.Audio.Tests {
     public sealed class AuthoringTests {
         [Test] public void LeavingWithUnappliedSettingsDiscardsOnlyAuthoring() {
-            var settings = UnityEngine.Object.Instantiate(AudioProjectSettings.Find());
+            var settings = UnityEngine.Object.Instantiate(AudioTestSetup.RequirePreparedFixture());
             string output = System.IO.File.ReadAllText(AudioProjectSettings.OutputPath);
             try {
                 settings.data.maximum++;
@@ -24,7 +24,7 @@ namespace RiseOn.Audio.Tests {
             } finally { UnityEngine.Object.DestroyImmediate(settings); }
         }
         [Test] public void InvalidApplyOnLeaveRetainsUnappliedSettings() {
-            var settings = UnityEngine.Object.Instantiate(AudioProjectSettings.Find());
+            var settings = UnityEngine.Object.Instantiate(AudioTestSetup.RequirePreparedFixture());
             try {
                 settings.data.mixer = null;
                 Assert.Throws<InvalidOperationException>(() => AudioSettingsProvider.Leave(settings, () => true));
@@ -78,20 +78,25 @@ namespace RiseOn.Audio.Tests {
             config.sfx.Add(new SfxEntry { guid = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", key = "Missing" }); Assert.Throws<ArgumentException>(() => config.Validate());
         }
         [Test] public void MissingLevelFieldIsReportedOutsideCatalog() {
-            const string folder = "Assets/__RiseOnAudioTest"; AssetDatabase.CreateFolder("Assets", "__RiseOnAudioTest");
+            string folder = "Assets/__RiseOnAudioTest_" + Guid.NewGuid().ToString("N");
+            Assert.That(AssetDatabase.CreateFolder("Assets", System.IO.Path.GetFileName(folder)), Is.Not.Empty);
             var fixture = ScriptableObject.CreateInstance<LevelFixture>(); AssetDatabase.CreateAsset(fixture, folder + "/Level.asset");
             try { Assert.That(AudioValidator.Scan(new[] { folder + "/Level.asset" }, false).Any(issue => issue.Contains("sound") && issue.Contains("required")), Is.True); }
             finally { AssetDatabase.DeleteAsset(folder); }
         }
 
         [Test] public void FrozenRenamePlansComposeBothTypesAndRejectStaleFiles() {
-            var settings = UnityEngine.Object.Instantiate(AudioProjectSettings.Find());
+            var settings = UnityEngine.Object.Instantiate(AudioTestSetup.RequirePreparedFixture(true));
             Assert.That(settings, Is.Not.Null, "Create the isolated Audio fixture before integration tests.");
             var snapshots = new System.Collections.Generic.Dictionary<string, byte[]>();
             try {
                 settings.data.sfx[0].key = "Tap"; settings.data.music[0].key = "Title";
                 var preview = AudioCompiler.Preview(settings); Assert.That(preview.Paths.Any(path => path.EndsWith("RenameCaller.cs")), Is.True);
-                foreach (string path in preview.Paths) snapshots[path] = System.IO.File.ReadAllBytes(path);
+                // Refactoring must never rewrite callers belonging to another project fixture.
+                foreach (string path in preview.Paths) {
+                    Assert.That(System.IO.Path.GetFullPath(path).StartsWith(System.IO.Path.GetFullPath(AudioTestSetup.Folder) + System.IO.Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), Is.True, path);
+                    snapshots[path] = System.IO.File.ReadAllBytes(path);
+                }
                 preview.changes.Write();
                 string caller = System.IO.File.ReadAllText(preview.Paths.Single(path => path.EndsWith("RenameCaller.cs")));
                 Assert.That(caller, Does.Contain("SfxKeys.Tap")); Assert.That(caller, Does.Contain("MusicKeys.Title")); Assert.That(caller, Does.Contain("SfxKeys.Click in a string"));
@@ -102,17 +107,29 @@ namespace RiseOn.Audio.Tests {
         }
 
         [Test] public void DeletingAKeyWithCompiledCallersRefusesToChangeGeneratedOutput() {
-            var settings=UnityEngine.Object.Instantiate(AudioProjectSettings.Find());
+            var settings=UnityEngine.Object.Instantiate(AudioTestSetup.RequirePreparedFixture(true));
             byte[] output=System.IO.File.ReadAllBytes(AudioProjectSettings.OutputPath);
+            byte[] runtimeBytes=System.IO.File.ReadAllBytes(AudioProjectSettings.RuntimePath);
+            var runtime=AssetDatabase.LoadAssetAtPath<AudioSettings>(AudioProjectSettings.RuntimePath);
+            string runtimeJson=EditorJsonUtility.ToJson(runtime);
             try {
                 settings.data.sfx.Clear();
                 var error=Assert.Throws<InvalidOperationException>(()=>AudioCompiler.Apply(settings));
                 Assert.That(error.Message,Does.Contain("still used"));Assert.That(System.IO.File.ReadAllBytes(AudioProjectSettings.OutputPath),Is.EqualTo(output));
-            }finally{UnityEngine.Object.DestroyImmediate(settings);}
+                Assert.That(System.IO.File.ReadAllBytes(AudioProjectSettings.RuntimePath),Is.EqualTo(runtimeBytes));
+            }finally{
+                // A regression in Apply must fail the assertion without corrupting the fixture's next tests.
+                if (!System.IO.File.Exists(AudioProjectSettings.OutputPath) || !System.IO.File.ReadAllBytes(AudioProjectSettings.OutputPath).SequenceEqual(output))
+                    System.IO.File.WriteAllBytes(AudioProjectSettings.OutputPath,output);
+                if (!System.IO.File.Exists(AudioProjectSettings.RuntimePath) || !System.IO.File.ReadAllBytes(AudioProjectSettings.RuntimePath).SequenceEqual(runtimeBytes))
+                    System.IO.File.WriteAllBytes(AudioProjectSettings.RuntimePath,runtimeBytes);
+                EditorJsonUtility.FromJsonOverwrite(runtimeJson,runtime);
+                UnityEngine.Object.DestroyImmediate(settings);
+            }
         }
 
         [Test] public void BuildHookRejectsStaleAuthoringWithoutApplyingOrRepairingIt() {
-            var settings=AudioProjectSettings.Find();var scenes=EditorBuildSettings.scenes;int maximum=settings.data.maximum;
+            var settings=AudioTestSetup.RequirePreparedFixture();var scenes=EditorBuildSettings.scenes;int maximum=settings.data.maximum;
             byte[] output=System.IO.File.ReadAllBytes(AudioProjectSettings.OutputPath);
             try {
                 // This isolated fixture has no app scenes; resource dependencies still go through the build hook.
@@ -124,7 +141,7 @@ namespace RiseOn.Audio.Tests {
             }finally{settings.data.maximum=maximum;EditorBuildSettings.scenes=scenes;}
         }
         [Test] public void RevertCopiesTheAppliedSnapshotWithoutLosingResourceReferences() {
-            var settings=UnityEngine.Object.Instantiate(AudioProjectSettings.Find());
+            var settings=UnityEngine.Object.Instantiate(AudioTestSetup.RequirePreparedFixture());
             try {
                 var resource=settings.applied.sfx[0].sound.Resource;string key=settings.applied.sfx[0].key;
                 settings.data.sfx[0].key="Changed";AudioCompiler.Revert(settings);

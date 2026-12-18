@@ -1,6 +1,6 @@
 ﻿using System;
 using System.IO;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 namespace RiseOn.Audio.Editor {
@@ -16,7 +16,7 @@ namespace RiseOn.Audio.Editor {
         [SerializeField, HideInInspector] internal string[] unresolvedRenames = Array.Empty<string>();
         [SerializeField, HideInInspector] internal string[] previousKeyIdentities = Array.Empty<string>();
         internal static AudioProjectSettings Find() {
-            var paths = AssetFindUtils.Paths("t:AudioProjectSettings");
+            var paths = AssetFindUtility.Paths("t:AudioProjectSettings");
             if (paths.Count > 1) throw new InvalidOperationException("Multiple Audio authoring assets: " + string.Join(", ", paths));
             return paths.Count is 0 ? null : AssetDatabase.LoadAssetAtPath<AudioProjectSettings>(paths[0]);
         }

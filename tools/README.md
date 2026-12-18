@@ -1,3 +1,3 @@
-# Audio tooling
+# README
 
-Repository maintenance and release helpers for RiseOn Audio.
+See the Audio package documentation at the repository root.
