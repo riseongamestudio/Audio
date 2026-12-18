@@ -20,7 +20,7 @@ Install licensed Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`. Dependencie
 
 <!-- riseon:self-install -->
 ```json
-{"com.riseon.audio": "5.0.6"}
+{"com.riseon.audio": "5.0.7"}
 ```
 <!-- /riseon:self-install -->
 
