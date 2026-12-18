@@ -6,7 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using RiseOn.Audio.Generation;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEditor.Compilation;
 using UnityEngine;
@@ -21,11 +21,15 @@ namespace RiseOn.Audio.Editor {
         internal static bool Identifier(string value) { return !string.IsNullOrEmpty(value) && Regex.IsMatch(value, "^[A-Za-z_][A-Za-z0-9_]*$") && !keywords.Contains(value); }
         internal static string Hash(AudioConfiguration data) {
             string json = Regex.Replace(JsonUtility.ToJson(data), @"\{""instanceID"":(-?\d+)\}", match => {
-                int id = int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-                if (id is 0) return "null";
-                var asset = EditorUtility.InstanceIDToObject(id);
+                // Unity 6.7 serializes object references with a 64-bit EntityId while retaining the
+                // historical instanceID field name. Preserve the raw bits when the token is negative.
+                var token = match.Groups[1].Value;
+                var culture = System.Globalization.CultureInfo.InvariantCulture;
+                ulong id = token[0] == '-' ? unchecked((ulong)long.Parse(token, culture)) : ulong.Parse(token, culture);
+                if (id == 0) return "null";
+                var asset = EditorUtility.EntityIdToObject(UnityEngine.EntityId.FromULong(id));
                 if (!asset || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(asset, out string guid, out long local)) throw new InvalidOperationException("Audio configuration must reference saved project assets.");
-                return guid + ":" + local.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                return guid + ":" + local.ToString(culture);
             });
             using var hash = SHA256.Create(); return BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(json))).Replace("-", "").ToLowerInvariant();
         }

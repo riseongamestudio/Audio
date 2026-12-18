@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "RiseOn.Audio.Scene",
   "rootNamespace": "RiseOn.Audio.Scene",
   "references": [
@@ -8,9 +8,7 @@
     "RiseOn.Scene"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR",
     "ODIN_INSPECTOR_4",
-    "ODIN_INSPECTOR_4_0"
     "AUDIO_SUPPORT_SCENE"
   ],
   "versionDefines": [

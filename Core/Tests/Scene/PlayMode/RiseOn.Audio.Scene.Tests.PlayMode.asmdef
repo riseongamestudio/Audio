@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "RiseOn.Audio.Scene.Tests.PlayMode",
   "rootNamespace": "RiseOn.Audio.Scene.Tests.PlayMode",
   "references": [
@@ -12,9 +12,7 @@
     "RiseOn.Audio.Editor"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR",
     "ODIN_INSPECTOR_4",
-    "ODIN_INSPECTOR_4_0"
     "UNITY_INCLUDE_TESTS",
     "AUDIO_SUPPORT_SCENE"
   ],
