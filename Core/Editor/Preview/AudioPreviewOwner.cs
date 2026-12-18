@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿﻿using System;
 
 namespace RiseOn.Audio.Editor {
     /// <summary>Owns drawer previews created while a settings page is drawing.</summary>
