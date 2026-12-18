@@ -2,7 +2,7 @@
 
 Người tích hợp đọc file này để biết hành vi và yêu cầu nâng cấp của `com.riseon.audio`.
 
-## [5.0.1] - 2026-12-19`r`n`r`n### Fixed`r`n`r`n- Parse Unity 6.7 serialized EntityId values as 64-bit identifiers during authoring and build validation.`r`n`r`n## [Unreleased]
+## [5.0.3] - 2026-12-19`r`n`r`n### Fixed`r`n`r`n- Parse Unity 6.7 serialized EntityId values as 64-bit identifiers during authoring and build validation.`r`n`r`n## [Unreleased]
 
 ### Thay đổi
 
