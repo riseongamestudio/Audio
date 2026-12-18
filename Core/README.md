@@ -1,4 +1,4 @@
-﻿# RiseOn Audio
+# RiseOn Audio
 
 Lập trình viên Unity dùng package này để phát SFX 2D có giới hạn voice, quản lý nhạc theo lifetime và lưu âm lượng theo thiết bị. Lập trình viên game giữ quyền chọn lúc phát, pitch và thời điểm hủy owner.
 
@@ -34,7 +34,7 @@ Lập trình viên cài package từ registry bằng khai báo version dưới �
 
 <!-- riseon:self-install -->
 ```json
-{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"5.0.0"}}
+{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"5.0.4"}}
 ```
 <!-- /riseon:self-install -->
 

@@ -4,6 +4,11 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [5.0.4] - 2026-12-18
+
+- Publish the corrected Unity 6.7 package artifact.
+
+
 ## [5.0.3] - 2026-12-18
 
 - Publish with the corrected UPM release workflow pin.
