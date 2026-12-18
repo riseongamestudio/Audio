@@ -2,13 +2,13 @@
   "name": "RiseOn.Audio",
   "rootNamespace": "RiseOn.Audio",
   "references": [
-    "RiseOn.Utils",
-    "RiseOn.Utils.Pause",
-    "RiseOn.Serializables",
-    "RiseOn.Bootstrapper",
+    "RiseOn.Core",
+    "RiseOn.Core.Pause",
+    "RiseOn.Serialization",
+    "RiseOn.Bootstrap",
     "LitMotion"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR"
+    "ODIN_INSPECTOR_4"
   ]
 }

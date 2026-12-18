@@ -4,17 +4,19 @@
   "references": [
     "RiseOn.Audio",
     "RiseOn.Scene.Core",
-    "RiseOn.Serializables",
+    "RiseOn.Serialization",
     "RiseOn.Scene"
   ],
   "defineConstraints": [
     "ODIN_INSPECTOR",
+    "ODIN_INSPECTOR_4",
+    "ODIN_INSPECTOR_4_0"
     "AUDIO_SUPPORT_SCENE"
   ],
   "versionDefines": [
     {
       "name": "com.riseon.scene",
-      "expression": "[3.0.0,4.0.0)",
+      "expression": "[4.0.0,5.0.0)",
       "define": "AUDIO_SUPPORT_SCENE"
     }
   ]
