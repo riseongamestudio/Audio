@@ -8,7 +8,7 @@
     "RiseOn.Scene"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR_4",
+    "ODIN_INSPECTOR_4_1",
     "AUDIO_SUPPORT_SCENE"
   ],
   "versionDefines": [

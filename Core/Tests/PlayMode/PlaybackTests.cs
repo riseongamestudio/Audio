@@ -1,4 +1,4 @@
-﻿#pragma warning disable AUD001 // The fixture inspects engine state to verify Audio ownership.
+﻿﻿﻿#pragma warning disable AUD001 // The fixture inspects engine state to verify Audio ownership.
 using System;
 using System.Collections;
 using System.Linq;
