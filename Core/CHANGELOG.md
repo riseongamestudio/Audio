@@ -4,6 +4,11 @@ Người tích hợp đọc file này để biết hành vi và yêu cầu nâng
 
 ## [Unreleased]
 
+## [5.0.5] - 2026-12-18
+
+- Require Odin Inspector 4.1 and the corrected Unity 6.7 dependency closure.
+
+
 ## [5.0.3] - 2026-12-18
 
 - Publish with the corrected UPM release workflow pin.
