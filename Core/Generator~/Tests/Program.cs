@@ -59,6 +59,6 @@ namespace RiseOn.Core.Pause { public interface IAudioPauseHandler { } }";
         var compilation = Compile("Game", "class Adapter : RiseOn.Core.Pause.IAudioPauseHandler { void Go(UnityEngine.AudioSource s){" + body + "} }", framework.Concat(new[] { contract }).ToArray());
         return compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new AudioAnalyzer())).GetAnalyzerDiagnosticsAsync().Result;
     }
-    private static CSharpCompilation Compile(string name, string source, MetadataReference[] references) { return CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp9, preprocessorSymbols: new[] { "ODIN_INSPECTOR_4" })) }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)); }
+    private static CSharpCompilation Compile(string name, string source, MetadataReference[] references) { return CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp9, preprocessorSymbols: new[] { "ODIN_INSPECTOR_4_1" })) }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)); }
     private static MetadataReference Emit(CSharpCompilation compilation) { using var stream = new MemoryStream(); var result = compilation.Emit(stream); if (!result.Success) throw new Exception(string.Join("\n", result.Diagnostics)); return MetadataReference.CreateFromImage(stream.ToArray()); }
 }
