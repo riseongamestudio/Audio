@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using RiseOn.Serialization;
 using UnityEngine;
 using UnityEngine.Audio;

@@ -1,5 +1,6 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using RiseOn.Audio.Editor;
 using UnityEditor;
@@ -7,7 +8,33 @@ using UnityEngine;
 namespace RiseOn.Audio.Tests {
     // Run explicitly in an isolated project before the acceptance suites.
     internal static class AudioTestSetup {
-        private const string Folder = "Assets/AudioVerification";
+        internal const string Folder = "Assets/AudioVerification";
+        private const string Marker = Folder + "/AudioPackageAcceptance.txt";
+        private const string MarkerText = "RiseOn Audio isolated acceptance fixture";
+
+        // Fail before any project writes; a production catalog is not an acceptance fixture.
+        internal static AudioProjectSettings RequirePreparedFixture(bool compiledCallers = false) {
+            if (!File.Exists(Marker) || File.ReadAllText(Marker) != MarkerText)
+                throw new InvalidOperationException("Prepare Audio in a new isolated acceptance project before running authoring tests. Existing project assets were preserved.");
+            var settings = AudioProjectSettings.Find();
+            if (!settings || AssetDatabase.GetAssetPath(settings) != AudioProjectSettings.Path ||
+                settings.data.codeNamespace != "Game.Audio" || settings.data.sfx.Count != 1 ||
+                settings.data.sfx[0].guid != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" || settings.data.sfx[0].key != "Click" ||
+                settings.data.music.Count < 1 || settings.data.music.Count > 2 ||
+                !settings.data.music.Any(item => item.guid == "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" && item.key == "Home") ||
+                settings.data.music.Any(item => item.guid != "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" && item.guid != "dddddddddddddddddddddddddddddddd") ||
+                AssetDatabase.GetAssetPath(settings.data.sfx[0].sound.Resource) != Folder + "/Tone.wav")
+                throw new InvalidOperationException("Audio acceptance catalog identity changed. Existing project authoring was preserved.");
+            AudioCompiler.ValidateApplied(settings);
+            if (compiledCallers) {
+                string caller = Folder + "/RenameCaller.cs";
+                if (!File.Exists(caller) ||
+                    !AudioCompiler.Usages(settings, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", false).Any(path => string.Equals(Path.GetFullPath(path), Path.GetFullPath(caller), StringComparison.OrdinalIgnoreCase)) ||
+                    !AudioCompiler.Usages(settings, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", true).Any(path => string.Equals(Path.GetFullPath(path), Path.GetFullPath(caller), StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException("Compile the isolated RenameCaller fixture before testing key removal or rename. No outputs were changed.");
+            }
+            return settings;
+        }
 
         private static void CreateArcFixtures(AudioClip clip) {
             const string resources=Folder+"/Resources/AudioTests";
@@ -30,10 +57,10 @@ namespace RiseOn.Audio.Tests {
         public static void Prepare() {
             if (EditorApplication.isCompiling) { EditorApplication.delayCall += Prepare; return; }
             try {
-                string marker = Folder + "/AudioPackageAcceptance.txt";
                 var settings = AudioProjectSettings.Find();
-                if (settings && !File.Exists(marker)) throw new InvalidOperationException("Audio acceptance setup only runs in a new isolated project. Existing Audio authoring was preserved.");
-                Directory.CreateDirectory(Folder); File.WriteAllText(marker, "RiseOn Audio isolated acceptance fixture");
+                if (settings) RequirePreparedFixture();
+                else if (Directory.Exists(Folder)) throw new InvalidOperationException("Audio acceptance destination already exists without a prepared fixture. Existing files were preserved.");
+                Directory.CreateDirectory(Folder); File.WriteAllText(Marker, MarkerText);
                 string wave = Folder + "/Tone.wav";
                 if (!File.Exists(wave)) {
                     using var writer = new BinaryWriter(File.Create(wave));

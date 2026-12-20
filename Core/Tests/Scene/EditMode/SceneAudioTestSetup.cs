@@ -1,5 +1,6 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using RiseOn.Audio.Editor;
 using RiseOn.Scene;
@@ -15,6 +16,24 @@ namespace RiseOn.Audio.Scene.Tests {
 
         public static void Prepare() {
             try {
+                // Validate ownership before creating files, replacing scenes, or editing the catalog.
+                const string marker = "Assets/AudioVerification/AudioPackageAcceptance.txt";
+                if (!File.Exists(marker) || File.ReadAllText(marker) != "RiseOn Audio isolated acceptance fixture")
+                    throw new InvalidOperationException("Prepare Audio core fixtures in a new isolated acceptance project first. Existing scenes and authoring were preserved.");
+                var authoring = AudioProjectSettings.Find() ?? throw new InvalidOperationException("Prepare Audio core fixtures first.");
+                if (AssetDatabase.GetAssetPath(authoring) != AudioProjectSettings.Path ||
+                    authoring.data.codeNamespace != "Game.Audio" || authoring.data.sfx.Count != 1 ||
+                    authoring.data.sfx[0].guid != "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" || authoring.data.sfx[0].key != "Click" ||
+                    AssetDatabase.GetAssetPath(authoring.data.sfx[0].sound.Resource) != "Assets/AudioVerification/Tone.wav" ||
+                    authoring.data.music.Any(item => item.guid != "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" && item.guid != "dddddddddddddddddddddddddddddddd") ||
+                    EditorBuildSettings.scenes.Any(scene => !scene.path.StartsWith(Folder + "/", StringComparison.Ordinal)))
+                    throw new InvalidOperationException("Scene acceptance setup cannot replace non-fixture Audio authoring or build scenes.");
+                AudioCompiler.ValidateApplied(authoring);
+                for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; ++i) {
+                    var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                    if (scene.isDirty || (!string.IsNullOrEmpty(scene.path) && !scene.path.StartsWith(Folder + "/", StringComparison.Ordinal)))
+                        throw new InvalidOperationException("Scene acceptance setup requires clean fixture scenes; existing open scenes were preserved.");
+                }
                 Directory.CreateDirectory(Folder + "/Resources/AudioSceneTests");
                 foreach (string name in new[] { "Home", "Game", "Additive", "Default" }) {
                     string path = Folder + "/Resources/AudioSceneTests/" + name + ".wav";
@@ -39,7 +58,10 @@ namespace RiseOn.Audio.Scene.Tests {
                     build[i] = new EditorBuildSettingsScene(path, true);
                 }
                 EditorBuildSettings.scenes = build;
-                var authoring = AudioProjectSettings.Find() ?? throw new InvalidOperationException("Prepare Audio core fixtures first.");
+                // NewScene can unload the native settings asset while a managed wrapper remains.
+                // Reacquire the prepared asset after creating scenes before touching authoring.
+                authoring = AudioProjectSettings.Find() ?? throw new InvalidOperationException("Prepared Audio authoring was unloaded and could not be reloaded.");
+                AudioCompiler.ValidateApplied(authoring);
                 var table = authoring.data.sceneMusic;
                 table.Clear();
                 for (int i = 0; i < 3; i++) table.Add(new SceneMusicEntry {

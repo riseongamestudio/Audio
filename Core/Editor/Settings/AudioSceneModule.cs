@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -15,7 +15,7 @@ namespace RiseOn.Audio.Editor {
     [InitializeOnLoad]
     internal static class AudioSceneModule {
         internal const string Package = "com.riseon.scene";
-        internal const string Range = ">=3.0.0 <4.0.0";
+        internal const string Range = ">=4.0.0 <5.0.0";
         private static readonly PackAdapter scene = new("Scene", Package, "../Scene");
         private static readonly PackAdapters adapters = new(typeof(AudioProjectSettings), scene);
         private static readonly SectionRows rows = new();
@@ -30,7 +30,7 @@ namespace RiseOn.Audio.Editor {
         private static void ClearAudit() { warnings = Array.Empty<string>(); }
 
         internal static bool Supports(string version) {
-            var match = Regex.Match(version ?? "", @"^(3)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$");
+            var match = Regex.Match(version ?? "", @"\A(4)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?\z");
             return match.Success && !(match.Groups[2].Value is "0" && match.Groups[3].Value is "0" && match.Groups[4].Success);
         }
 
@@ -43,7 +43,7 @@ namespace RiseOn.Audio.Editor {
             string issue = PackageIssue(PackageInfo.FindForPackageName(Package)?.version);
             if (issue != null) {
                 EditorGUILayout.HelpBox(issue, MessageType.Warning);
-                if (GUILayout.Button("Install supported Scene")) PackageJobs.Change("Installing Scene", new[] { Package + "@3.0.0" }, null);
+                if (GUILayout.Button("Install supported Scene")) PackageJobs.Change("Installing Scene", new[] { Package + "@4.0.0" }, null);
             }
             foreach (string warning in warnings) {
                 EditorGUILayout.HelpBox(warning, MessageType.Warning);
@@ -107,7 +107,7 @@ namespace RiseOn.Audio.Editor {
             adapters.Load();
             bool available = Available;
             using var section = Section.Foldout("Audio.SceneMusic", "Scene music", "Background below music overrides. Unlisted scenes use Default music. Additive loads leave it unchanged.", open: true, buttons: 1, padded: false,
-                onFold: (expanded, recursive) => { if (root != null) AudioSettingsProvider.Fold(root, expanded, recursive); });
+                onFold: (expanded, recursive) => { if (root != null) AudioSettingsProvider.Fold(root, expanded, recursive); }, showArrow: settings && settings.data.sceneMusic.Count > 0);
             using (new EditorGUI.DisabledScope(!available || !settings || Application.isPlaying)) {
                 var used = settings ? settings.data.sceneMusic.Where(entry => entry != null).Select(entry => entry.sceneGuid).ToHashSet() : new HashSet<string>();
                 var choices = BuildScenes.Where(item => item.enabled)
@@ -123,7 +123,7 @@ namespace RiseOn.Audio.Editor {
                     // A registry install is pinned to the supported major; local installs use PackAdapters' sibling lookup.
                     var local = PackageInfo.FindForAssembly(typeof(AudioProjectSettings).Assembly)?.source is UnityEditor.PackageManager.PackageSource.Local;
                     var versions = row.Versions?.Where(Supports).ToArray();
-                    string latest = versions?.FirstOrDefault() ?? "3.0.0";
+                    string latest = versions?.FirstOrDefault() ?? "4.0.0";
                     PackageRow.Draw(EditorGUILayout.GetControlRect(), local && row.Install != null ? row : new PackageRow("Scene", null, latest, () => Install(latest), null, versions: versions, installVersion: Install));
                 }
             }

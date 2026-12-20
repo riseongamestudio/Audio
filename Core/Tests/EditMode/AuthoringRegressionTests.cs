@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.IO;
 using System.Collections;
 using UnityEngine.TestTools;
@@ -32,12 +32,12 @@ namespace RiseOn.Audio.Tests {
         }
 
         [Test] public void BuildGateMustIgnoreAnUnrelatedMissingSpriteReference() {
-            const string folder="Assets/Resources/__IndependentAudioReview";
+            string folder="Assets/Resources/__IndependentAudioReview_"+Guid.NewGuid().ToString("N");
             Directory.CreateDirectory(folder); AssetDatabase.Refresh();
             var host=new GameObject("Unrelated sprite"); host.AddComponent<SpriteRenderer>();
             string path=folder+"/Sprite.prefab";
             try {
-                PrefabUtility.SaveAsPrefabAsset(host,path); UnityEngine.Object.DestroyImmediate(host);
+                UnityEditor.PrefabUtility.SaveAsPrefabAsset(host,path); UnityEngine.Object.DestroyImmediate(host);
                 string text=File.ReadAllText(path);
                 Assert.That(text,Does.Contain("m_Sprite: {fileID: 0}"));
                 File.WriteAllText(path,text.Replace("m_Sprite: {fileID: 0}","m_Sprite: {fileID: 21300000, guid: dddddddddddddddddddddddddddddddd, type: 3}"));
@@ -48,9 +48,9 @@ namespace RiseOn.Audio.Tests {
             } finally { if(host)UnityEngine.Object.DestroyImmediate(host);AssetDatabase.DeleteAsset(folder); }
         }
         [Test] public void LevelArcScanMustUseEffectiveGlobalLoopDefault() {
-            const string folder="Assets/Resources/__IndependentAudioReview";Directory.CreateDirectory(folder);AssetDatabase.Refresh();
+            var settings=AudioTestSetup.RequirePreparedFixture();var defaults=settings.data.defaults;
+            string folder="Assets/Resources/__IndependentAudioReview_"+Guid.NewGuid().ToString("N");Directory.CreateDirectory(folder);AssetDatabase.Refresh();
             var owner=ScriptableObject.CreateInstance<LevelFixture>();
-            var settings=AudioProjectSettings.Find();var defaults=settings.data.defaults;
             try {
                 var arc=AssetDatabase.LoadAssetAtPath<AudioResource>("Assets/AudioVerification/Resources/AudioTests/Manual.asset");Assert.That(arc,Is.Not.Null);
                 owner.sound=new Sfx(arc);AssetDatabase.CreateAsset(owner,folder+"/Level.asset");
@@ -66,7 +66,7 @@ namespace RiseOn.Audio.Tests {
             } finally {settings.data.defaults=defaults;AssetDatabase.DeleteAsset(folder);}
         }
         [Test] public void BuildGateStillRejectsMissingAudioOutsideCatalog() {
-            const string folder = "Assets/Resources/__AudioRegression";
+            string folder = "Assets/Resources/__AudioRegression_" + Guid.NewGuid().ToString("N");
             Directory.CreateDirectory(folder); AssetDatabase.Refresh();
             var owner = ScriptableObject.CreateInstance<LevelFixture>();
             try {

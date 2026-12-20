@@ -1,4 +1,4 @@
-﻿﻿﻿using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("RiseOn.Audio.Editor")]
 [assembly: InternalsVisibleTo("RiseOn.Audio.Tests.EditMode")]
 [assembly: InternalsVisibleTo("RiseOn.Audio.Tests.PlayMode")]

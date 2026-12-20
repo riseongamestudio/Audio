@@ -1,7 +1,3 @@
-# Scene music
+# README
 
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
+See the Audio package documentation at the repository root.

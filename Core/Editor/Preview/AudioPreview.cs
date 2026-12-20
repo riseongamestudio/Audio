@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using LitMotion;
@@ -18,7 +18,7 @@ namespace RiseOn.Audio.Editor {
             internal MotionHandle fade;
             internal double time, began;
         }
-        private static readonly Dictionary<UnityEngine.EntityId, Session> sessions = new();
+        private static readonly Dictionary<EntityId, Session> sessions = new();
         private static readonly ManualMotionDispatcher dispatcher = new();
         private static double previous;
         static AudioPreview() {
@@ -55,21 +55,22 @@ namespace RiseOn.Audio.Editor {
             if (!Application.isPlaying) {
                 session.host = new GameObject("Audio preview") { hideFlags = HideFlags.HideAndDontSave };
                 session.source = session.host.AddComponent<AudioSource>(); session.source.playOnAwake = false; session.source.spatialBlend = 0; session.source.ignoreListenerPause = false;
-                if (UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length is 0) session.host.AddComponent<AudioListener>();
+                if (UnityEngine.Object.FindObjectsByType<AudioListener>().Length is 0) session.host.AddComponent<AudioListener>();
             }
-            sessions.Add(owner.GetEntityId(), session); return session;
+            sessions.Add(OwnerId(owner), session); return session;
         }
-        internal static void Stop(EditorWindow owner) { if (owner) Stop(owner.GetEntityId()); }
+        internal static void Stop(EditorWindow owner) { if (owner) Stop(OwnerId(owner)); }
         internal static void Stop(AudioPreviewOwner owner) {
-            foreach (UnityEngine.EntityId id in sessions.Where(pair => ReferenceEquals(pair.Value.owner, owner)).Select(pair => pair.Key).ToArray()) Stop(id);
+            foreach (var id in sessions.Where(pair => ReferenceEquals(pair.Value.owner, owner)).Select(pair => pair.Key).ToArray()) Stop(id);
         }
-        private static void Stop(UnityEngine.EntityId id) {
+        private static EntityId OwnerId(EditorWindow owner) { return owner.GetEntityId(); }
+        private static void Stop(EntityId id) {
             if (!sessions.Remove(id, out var session)) return;
             session.sfx.Stop(); session.music.Dispose(); session.fade.TryCancel();
             if (sessions.Count is 0) dispatcher.Reset();
             if (session.host) { session.source.Stop(); session.source.resource = null; UnityEngine.Object.DestroyImmediate(session.host); }
         }
-        internal static void StopAll() { foreach (UnityEngine.EntityId id in sessions.Keys.ToArray()) Stop(id); }
+        internal static void StopAll() { foreach (var id in sessions.Keys.ToArray()) Stop(id); }
         private static void Update() {
             double now = EditorApplication.timeSinceStartup;
             if (!Application.isPlaying && sessions.Count > 0) dispatcher.Update(previous > 0 ? now - previous : 0);

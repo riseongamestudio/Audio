@@ -1,4 +1,4 @@
-﻿﻿﻿#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 #pragma warning disable AUD001 // Acceptance tests inspect the Audio-owned sources.
 #pragma warning disable RSC001 // Only fixture setup uses native loading before resetting Scene ownership.
 using System;
@@ -20,6 +20,14 @@ namespace RiseOn.Audio.Scene.Tests {
         private object previousBarrier;
 
         [UnitySetUp] public IEnumerator SetUp() {
+            const string marker = "Assets/AudioVerification/AudioPackageAcceptance.txt";
+            Assert.That(System.IO.File.Exists(marker) && System.IO.File.ReadAllText(marker) == "RiseOn Audio isolated acceptance fixture", Is.True,
+                "Prepare the isolated Audio/Scene fixture before replacing scenes or editing runtime settings.");
+            var fixture = AudioSettings.Load();
+            Assert.That(fixture, Is.Not.Null);
+            Assert.That(fixture.data.sfx.Count, Is.EqualTo(1));
+            Assert.That(fixture.data.sfx[0].guid, Is.EqualTo("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+            Assert.That(fixture.data.sceneMusic.Count, Is.EqualTo(3));
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Assets/AudioSceneAcceptance/Home.unity", UnityEngine.SceneManagement.LoadSceneMode.Single);
             typeof(SceneId).Assembly.GetType("RiseOn.Scene.SceneRuntime", true).GetMethod("Reset", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
             // Audio acceptance keeps native loads but replaces the render-only barrier in batch tests.
@@ -29,7 +37,8 @@ namespace RiseOn.Audio.Scene.Tests {
         }
 
         [UnityTearDown] public IEnumerator TearDown() {
-            barrier.SetValue(null, previousBarrier);
+            if (barrier == null) yield break;
+            barrier.SetValue(null, previousBarrier); barrier = null;
             typeof(AudioSdk).GetMethod("Shutdown", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
             foreach (var effect in Object.FindObjectsByType<InstantSceneTransition>(FindObjectsSortMode.None)) Object.Destroy(effect.gameObject);
             yield return null;

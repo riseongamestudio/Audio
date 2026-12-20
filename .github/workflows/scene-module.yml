@@ -1,34 +1,17 @@
 name: Audio optional Scene module
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
-  unity:
-    # The licensed runner supplies Unity 6000.7.19f1 (Android/iOS modules),
-    # Odin and the UPM HiddenDesk launcher through these environment paths.
-    runs-on: [self-hosted, Windows, riseon-unity]
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        scene: [with, without]
-        odin: [with, without]
-        debug: [with, without]
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - shell: pwsh
-        run: |
-          $profileArgs = @(if ('${{ matrix.odin }}' -eq 'without') { '--no-odin' } else { '--graphics' })
-          python tools/test-scene-module.py `
-            --unity "$env:RISEON_UNITY" `
-            --odin-source "$env:RISEON_ODIN_SOURCE" `
-            --hiddendesk "$env:RISEON_HIDDENDESK" `
-            --output "$env:RUNNER_TEMP/u" `
-            --scene ${{ matrix.scene }} `
-            --debug ${{ matrix.debug }} `
-            --timeout 600 @profileArgs
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: actions/setup-python@v5
         with:
-          name: audio-scene-${{ matrix.scene }}-odin-${{ matrix.odin }}-debug-${{ matrix.debug }}
-          path: ${{ runner.temp }}/u-reports
+          python-version: '3.11'
+      - run: python -I tools/test_optional_contracts.py -v

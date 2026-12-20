@@ -1,1 +1,1 @@
-﻿﻿﻿namespace RiseOn.Audio { internal enum AudioStage { Initialize } }
+﻿namespace RiseOn.Audio { internal enum AudioStage { Initialize } }

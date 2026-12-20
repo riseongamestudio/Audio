@@ -1,8 +1,18 @@
-# Change log
-
-This note is retained for historical package context.
+# Audio Core change log
 
 ## [Unreleased]
+
+## [5.0.11] - 2026-12-20
+
+- Enable the optional Debug bridge for Debug 5.x and update its settings installer, compatibility tests, and matrix profile to Debug 5.0.8.
+- Use Unity 6.7 EntityId directly for preview ownership and remove the older Editor/schema branches.
+- Reconcile the released Unity 6.7 fixes with default-branch dependency upgrades and workflow pins.
+
+## [5.0.10] - 2026-12-19
+
+- Parse Unity 6.7 serialized EntityId values as 64-bit identifiers.
+- Require Odin Inspector 4.1 through `ODIN_INSPECTOR_4_1`.
+
 
 ## [5.0.5] - 2026-12-18
 
