@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [5.0.13] - 2026-12-20
+
+- Require Core 8.0.21 so serialized CLI previews preserve unknown file hashes during Apply.
+
 ## [5.0.12] - 2026-12-20
 
 - Add typed, headless Core AI CLI actions to create, validate, preview and apply Audio authoring and generated catalog outputs.
