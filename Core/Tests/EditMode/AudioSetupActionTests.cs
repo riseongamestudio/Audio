@@ -20,6 +20,47 @@ namespace RiseOn.Audio.Editor.Tests {
             public void Validate() { if (invalid) throw new InvalidOperationException("Audio catalog is invalid."); }
         }
 
+        [Test] public void MixerTemplateResolvesOutsideEmbeddedPackages() {
+            var path = AudioProjectSettings.MixerTemplateFile();
+            Assert.That(System.IO.Path.IsPathRooted(path), Is.True);
+            Assert.That(System.IO.File.ReadAllBytes(path), Is.Not.Empty);
+            Assert.That(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>(AudioProjectSettings.MixerTemplate), Is.Not.Null);
+        }
+
+        [Test] public void PreviewCreateIncludesBothEmptyOutputDirectoriesWithoutWriting() {
+            if (AudioProjectSettings.Find() || System.IO.Directory.Exists(AudioProjectSettings.Folder))
+                Assert.Ignore("Requires an empty Audio setup.");
+            var changes = new AudioSetupBackend().Preview(AudioSetupAction.SettingsCreate);
+            foreach (var name in new[] { "Generated.meta", "Resources.meta", "Editor.meta", "Audio.mixer", "Audio.mixer.meta", "Editor/Audio.asset" })
+                Assert.That(changes.Exists(change => change.path == AudioProjectSettings.Folder + "/" + name), Is.True, name);
+            Assert.That(System.IO.Directory.Exists(AudioProjectSettings.Folder), Is.False);
+        }
+
+        [Test] public void HeadlessAdditionsAreAllowedButCallerRefactorsNeverEnterAnalysis() {
+            var settings = UnityEngine.ScriptableObject.CreateInstance<AudioProjectSettings>();
+            try {
+                settings.outputHash = "published";
+                settings.appliedNamespace = settings.data.codeNamespace;
+                settings.applied = new AudioConfiguration();
+                settings.applied.sfx.Add(new SfxEntry { guid = "a", key = "Pop" });
+                settings.applied.music.Add(new MusicEntry { guid = "b", key = "Theme" });
+                settings.data.sfx.Add(new SfxEntry { guid = "a", key = "Pop" });
+                settings.data.sfx.Add(new SfxEntry { guid = "c", key = "Tap" });
+                settings.data.music.Add(new MusicEntry { guid = "b", key = "Theme" });
+                Assert.DoesNotThrow(() => AudioSetupBackend.CheckIdentities(settings));
+                settings.data.sfx[0].key = "NewPop";
+                Assert.Throws<InvalidOperationException>(() => AudioSetupBackend.CheckIdentities(settings));
+                settings.data.sfx[0].key = "Pop";
+                settings.data.codeNamespace = "Game.NewAudio";
+                Assert.Throws<InvalidOperationException>(() => AudioSetupBackend.CheckIdentities(settings));
+                settings.data.codeNamespace = settings.appliedNamespace;
+                settings.data.music.Clear();
+                Assert.Throws<InvalidOperationException>(() => AudioSetupBackend.CheckIdentities(settings));
+                settings.applied = null;
+                Assert.Throws<InvalidOperationException>(() => AudioSetupBackend.CheckIdentities(settings));
+            } finally { UnityEngine.Object.DestroyImmediate(settings); }
+        }
+
         [Test] public void ActionsUseStrictEmptyTypedInputAndHeadlessDescriptors() {
             foreach (var id in new[] { AudioSetupAction.SettingsCreate, AudioSetupAction.SettingsValidate, AudioSetupAction.CatalogPreview, AudioSetupAction.CatalogApply }) {
                 var descriptor = new AudioSetupAction(id).Descriptor;

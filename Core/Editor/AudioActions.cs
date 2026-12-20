@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using RiseOn.Audio.Generation;
 using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -146,7 +147,7 @@ namespace RiseOn.Audio.Editor {
             _ => throw new ArgumentException("Unknown Audio setup action.", nameof(id))
         };
 
-        public void Create() => AudioProjectSettings.Create();
+        public void Create() => AssetDatabase.SaveAssetIfDirty(AudioProjectSettings.Create());
         public void Validate() {
             var settings = RequireSettings();
             AudioCompiler.Validate(settings.data);
@@ -154,33 +155,60 @@ namespace RiseOn.Audio.Editor {
         }
         public void Apply() {
             var settings = RequireSettings();
-            var renames = AudioCompiler.Preview(settings);
-            if (renames.Paths.Any()) throw new InvalidOperationException("Audio key renames require the production refactor workflow before headless Apply.");
+            CheckCatalog(settings);
             AudioCompiler.Apply(settings, true);
+            AssetDatabase.SaveAssetIfDirty(settings);
         }
+
+        // CodeRename may show progress UI. Reject refactors before any caller analysis.
+        internal static void CheckIdentities(AudioProjectSettings settings) {
+            if (string.IsNullOrEmpty(settings.outputHash)) return;
+            var old = settings.applied;
+            if (old == null || old.sfx == null || old.music == null ||
+                settings.appliedNamespace != settings.data.codeNamespace ||
+                old.sfx.Select(entry => (entry.guid, entry.key)).Except(settings.data.sfx.Select(entry => (entry.guid, entry.key))).Any() ||
+                old.music.Select(entry => (entry.guid, entry.key)).Except(settings.data.music.Select(entry => (entry.guid, entry.key))).Any())
+                throw new InvalidOperationException("Use the Audio refactor workflow for renamed or removed keys and namespace changes.");
+        }
+
+        static void CheckCatalog(AudioProjectSettings settings) {
+            AudioCompiler.Validate(settings.data);
+            CheckIdentities(settings);
+            if (Directory.Exists(AudioProjectSettings.RuntimePath) || File.Exists(AudioProjectSettings.RuntimePath) &&
+                !AssetDatabase.LoadAssetAtPath<AudioSettings>(AudioProjectSettings.RuntimePath))
+                throw new InvalidOperationException("The Audio runtime path is occupied by another asset.");
+            var path = AudioProjectSettings.OutputPath;
+            if (Directory.Exists(path)) throw new InvalidOperationException("The Audio generated source path is occupied by a directory.");
+            if (!File.Exists(path)) return;
+            var contents = File.ReadAllText(path).Replace("\r\n", "\n");
+            if (!string.IsNullOrEmpty(settings.outputHash) && contents == Source(settings.applied, settings.outputHash)) return;
+            if (contents != Source(settings.data, AudioCompiler.Hash(settings.data)))
+                throw new InvalidOperationException("The Audio generated source has unexpected content. Review it before applying.");
+        }
+
+        static string Source(AudioConfiguration data, string fingerprint) =>
+            AudioCode.Build(data.codeNamespace, fingerprint, data.sfx.Select(entry => (entry.guid, entry.key)),
+                data.music.Select(entry => (entry.guid, entry.key)));
 
         List<FileChange> PreviewCreate() {
             if (AudioProjectSettings.Find()) return new List<FileChange>();
             if (Directory.Exists(AudioProjectSettings.Folder) || File.Exists(AudioProjectSettings.Folder) || File.Exists(AudioProjectSettings.Folder + ".meta"))
                 throw new InvalidOperationException("Audio setup destination already exists. Move existing files or assign an existing mixer explicitly.");
-            var template = "Packages/com.riseon.audio/Editor/Templates/Audio.mixer";
-            if (!File.Exists(template)) throw new FileNotFoundException("The packaged mixer template is missing.", template);
+            var template = AudioProjectSettings.MixerTemplateFile();
             var changes = new List<FileChange> {
                 Change(MixerPath, File.ReadAllBytes(template), "create"),
                 new FileChange(AudioProjectSettings.Path, "", null, "create")
             };
-            AddMetadata(changes, new[] { MixerPath, AudioProjectSettings.Path });
+            AddMetadata(changes, new[] { MixerPath, AudioProjectSettings.Path,
+                AudioProjectSettings.Folder + "/Generated", AudioProjectSettings.Folder + "/Resources" });
             return changes.OrderBy(change => change.path, StringComparer.Ordinal).ToList();
         }
 
         List<FileChange> PreviewCatalog() {
             var settings = RequireSettings();
-            AudioCompiler.Validate(settings.data);
-            var renames = AudioCompiler.Preview(settings);
-            if (renames.Paths.Any()) throw new InvalidOperationException("Audio key renames require the production refactor workflow before headless Apply.");
+            CheckCatalog(settings);
             var fingerprint = AudioCompiler.Hash(settings.data);
-            var generated = AudioCode.Build(settings.data.codeNamespace, fingerprint,
-                settings.data.sfx.Select(entry => (entry.guid, entry.key)), settings.data.music.Select(entry => (entry.guid, entry.key)));
+            var generated = Source(settings.data, fingerprint);
             var encoding = new UTF8Encoding(true);
             var bytes = encoding.GetPreamble().Concat(Encoding.UTF8.GetBytes(generated.Replace("\r\n", "\n").Replace("\n", "\r\n"))).ToArray();
             var changes = new List<FileChange>();
@@ -190,7 +218,8 @@ namespace RiseOn.Audio.Editor {
             if (!runtimeCurrent) changes.Add(new FileChange(AudioProjectSettings.RuntimePath, ExistingHash(AudioProjectSettings.RuntimePath), null, "write"));
             var authoringCurrent = settings.outputHash == fingerprint && settings.appliedNamespace == settings.data.codeNamespace &&
                 settings.applied != null && JsonUtility.ToJson(settings.applied) == JsonUtility.ToJson(settings.data);
-            if (!authoringCurrent) changes.Add(new FileChange(AudioProjectSettings.Path, ExistingHash(AudioProjectSettings.Path), null, "update"));
+            var authoringPath = AssetDatabase.GetAssetPath(settings);
+            if (!authoringCurrent || EditorUtility.IsDirty(settings)) changes.Add(new FileChange(authoringPath, ExistingHash(authoringPath), null, "update"));
             // A missing .meta alone is not an authoring change. Only include metadata
             // alongside an output that this Apply is actually going to regenerate.
             AddMetadata(changes, changes.Where(change => string.Equals(change.path, AudioProjectSettings.OutputPath, StringComparison.Ordinal) || string.Equals(change.path, AudioProjectSettings.RuntimePath, StringComparison.Ordinal)).Select(change => change.path));
@@ -206,7 +235,7 @@ namespace RiseOn.Audio.Editor {
             return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
         }
         static void AddMetadata(List<FileChange> changes, IEnumerable<string> paths) {
-            foreach (var output in paths) {
+            foreach (var output in paths.ToArray()) {
                 var path = output;
                 while (path.StartsWith("Assets/", StringComparison.Ordinal)) {
                     var meta = path + ".meta";
