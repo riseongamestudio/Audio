@@ -1,178 +1,47 @@
+# RiseOn Audio Core
 
-# RiseOn Audio
-
-This note is retained for historical package context.
+Audio playback and authoring for Unity 6000.7.0f1.
 
 ## Contents
 
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-- [Scene music](#scene-music)
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Overview](#overview)
+- [Quick start](#quick-start)
+- [Components](#components)
+- [Change log](#change-log)
+- [License](#license)
 
 ## Requirements
 
-This note is retained for historical package context.
-|---|---|---|---|
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This line is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
+Install licensed Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`. Dependencies are resolved from the RiseOn registry.
 
 ## Installation
 
-This note is retained for historical package context.
-
 <!-- riseon:self-install -->
 ```json
-{"scopedRegistries":[{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}],"dependencies":{"com.riseon.audio":"5.0.6"}}
+{"com.riseon.audio": "5.0.10"}
 ```
 <!-- /riseon:self-install -->
 
-This note is retained for historical package context.
-
-```json
-{"name":"RiseOn","url":"https://upm.riseongamestudio.com","scopes":["com.riseon"]}
-```
-
-This note is retained for historical package context.
-
-```json
-{"name":"OpenUPM","url":"https://package.openupm.com","scopes":["com.annulusgames","com.cysharp"]}
-```
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
+For a Git install use `https://github.com/riseongamestudio/Audio.git?path=/Core`. For a local install use `file:D:/path/to/Audio/Core`.
 
 ## Overview
 
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
+Author an audio catalog in Project Settings > RiseOn > Audio, apply it, then use the generated keys.
 
 ## Quick start
 
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-```csharp
-using RiseOn.Audio;
-using Game.Audio;
-
-var result = AudioSdk.PlaySfx(SfxKeys.Click);
-This line is retained for historical package context.
-var loop = AudioSdk.PlaySfx(loopResource, new SfxOptions { Loop = true });
-loop.Handle.Stop();
-```
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-```csharp
-[SerializeField] private EnumMap<LevelSfx, Sfx> sounds = new();
-public void Play(LevelSfx key) {
-    AudioSdk.PlaySfx(sounds[key]);
-}
-```
-
-This note is retained for historical package context.
-
-```csharp
-var result = await AudioSdk.PlaySfxDelayed(sound, 0.2f, lifetime.Token);
-result.Handle.Stop();
-```
-
-This note is retained for historical package context.
-
-```csharp
-using (AudioSdk.PushMusic(music)) {
-    await PlayThisContext(lifetime.Token);
-}
-AudioSdk.SetMusicPitch(1.2f);
-// Restore pitch when the game mode ends.
-AudioSdk.SetMusicPitch(1f);
-```
-
-This note is retained for historical package context.
-
-```csharp
-AudioSdk.SetVolume(AudioGroup.Music, 0);
-AudioSdk.SaveSettings();
-using var subscription = AudioSdk.ObserveSettings(snapshot => SaveGamePreferences(snapshot));
-```
-
-This note is retained for historical package context.
-
-```csharp
-using var pause = RiseOn.Core.Pause.IAudioPauseHandler.Pause();
-await ShowPauseMenu();
-```
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-## Scene music
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
+Use `SfxKeys` and `MusicKeys` with the Audio SDK after applying settings.
 
 ## Components
 
-This note is retained for historical package context.
-|---|---|
-| `AudioSdk` | Ba overload key/resource/struct, settings, pitch, sticky subscriptions |
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
+The package contains pooled effects, music playback, scene integration, and build validation.
 
 ## Change log
 
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
-
-This note is retained for historical package context.
+See `Core/CHANGELOG.md`.
 
 ## License
 
-This note is retained for historical package context.
-
-This package requires a licensed Odin Inspector installation. Install the Git package from the repository path `/Core` or install the local package folder directly.
-Install through a Git package URL or use the local package folder at Core.
-Git installation URL: https://github.com/riseongamestudio/Audio.git?path=/Core
-Local installation uses `"com.riseon.audio":"file:D:/Unity/Projects/Audio/Core"`.
+See `LICENSE.md`.

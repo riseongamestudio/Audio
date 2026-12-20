@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -10,17 +10,31 @@ using UnityEngine;
 namespace RiseOn.Audio.Tests {
     public sealed class SceneMusicTests {
         private const string First = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        private const string Folder = "Assets/__AudioSceneMusicTest";
+        private string Folder;
+        private bool ownsFolder;
         private AudioClip clip;
         private AudioProjectSettings settings;
+        private void AssertStoredClip(UnityEngine.Audio.AudioResource resource) {
+            // Serialization/Undo may rehydrate the managed wrapper; retain native asset identity.
+            Assert.That(resource == clip, Is.True);
+            Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(clip, out string expectedGuid, out long expectedLocalId), Is.True);
+            Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(resource, out string actualGuid, out long actualLocalId), Is.True);
+            Assert.That(actualGuid, Is.EqualTo(expectedGuid));
+            Assert.That(actualLocalId, Is.EqualTo(expectedLocalId));
+        }
         [SetUp] public void SetUp() {
-            Directory.CreateDirectory(Folder); AssetDatabase.Refresh();
+            Folder = "Assets/__AudioSceneMusicTest_" + Guid.NewGuid().ToString("N");
+            Assert.That(Directory.Exists(Folder), Is.False);
+            Directory.CreateDirectory(Folder); ownsFolder = true; AssetDatabase.Refresh();
             clip = AudioClip.Create("Scene music", 44100, 1, 44100, false);
             AssetDatabase.CreateAsset(clip, Folder + "/Clip.asset");
             settings = ScriptableObject.CreateInstance<AudioProjectSettings>();
             AssetDatabase.CreateAsset(settings, Folder + "/Audio.asset");
         }
-        [TearDown] public void TearDown() { Undo.ClearUndo(settings); AssetDatabase.DeleteAsset(Folder); }
+        [TearDown] public void TearDown() {
+            if (settings) Undo.ClearUndo(settings);
+            if (ownsFolder) { AssetDatabase.DeleteAsset(Folder); ownsFolder = false; }
+        }
         [Test] public void EmptyTableUsesDefaultOrNone() {
             SceneMusicEntry.Validate(settings.data.sceneMusic);
             Assert.That(SceneMusicEntry.Resolve(settings.data.sceneMusic, First, null), Is.Null);
@@ -45,18 +59,23 @@ namespace RiseOn.Audio.Tests {
             settings.data.sceneMusic.Add(new SceneMusicEntry { sceneGuid = First, music = new Music(clip, new MusicOptions { Gain = gain }) });
             Assert.Throws<ArgumentOutOfRangeException>(() => SceneMusicEntry.Validate(settings.data.sceneMusic));
         }
-        [TestCase("3.0.1+build.1", true), TestCase("3.1.0-preview.1", true), TestCase("3.0.0-preview.1", false), TestCase("3.0.0", true), TestCase("3.9.99", true), TestCase("2.9.9", false), TestCase("4.0.0", false), TestCase("invalid", false)]
+        [TestCase("3.0.1+build.1", false), TestCase("3.1.0-preview.1", false), TestCase("3.0.0-preview.1", false), TestCase("3.0.0", false), TestCase("3.9.99", false), TestCase("2.9.9", false), TestCase("4.0.0", true), TestCase("invalid", false)]
+        [TestCase("4.0.0-preview.1", false), TestCase("4.0.1+build.1", true), TestCase("4.1.0-preview.1", true), TestCase("4.99.99", true), TestCase("5.0.0", false), TestCase("5.0.0-preview.1", false), TestCase("04.0.0", false), TestCase("4.01.0", false), TestCase("4.0.0\n", false), TestCase("4.0.0\r\n", false)]
         public void SupportedMajorMatchesModuleGate(string version, bool supported) {
             Assert.That(AudioSceneModule.Supports(version), Is.EqualTo(supported));
             Assert.That(AudioSceneModule.PackageIssue(version) == null, Is.EqualTo(supported));
             Assert.That(AudioSceneModule.PackageIssue(null), Is.Null);
+        }
+        [Test] public void InstalledSceneGateMatchesRuntimeModuleAdmission() {
+            bool admitted = AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == "RiseOn.Audio.Scene");
+            Assert.That(admitted, Is.EqualTo(AudioSceneModule.Available), "The editor cannot offer mappings while the runtime adapter is excluded, or hide a compiled adapter.");
         }
         [Test] public void StoredMappingsUseOnlyAudioTypesAndSurviveSerializationWithoutScene() {
             settings.data.sceneMusic.Add(new SceneMusicEntry { sceneGuid = First, music = new Music(clip, new MusicOptions { Gain = 0f }) });
             string json = JsonUtility.ToJson(settings.data);
             var copy = JsonUtility.FromJson<AudioConfiguration>(json);
             Assert.That(copy.sceneMusic.Single().sceneGuid, Is.EqualTo(First));
-            Assert.That(copy.sceneMusic.Single().music.Resource, Is.SameAs(clip));
+            AssertStoredClip(copy.sceneMusic.Single().music.Resource);
             Assert.That(copy.sceneMusic.Single().music.Overrides.Gain.Value, Is.Zero);
             Assert.That(typeof(SceneMusicEntry).Assembly, Is.SameAs(typeof(AudioSdk).Assembly));
             Assert.That(typeof(SceneMusicEntry).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Any(field => field.FieldType.Assembly.GetName().Name.StartsWith("RiseOn.Scene", StringComparison.Ordinal)), Is.False);
@@ -66,7 +85,7 @@ namespace RiseOn.Audio.Tests {
             Undo.FlushUndoRecordObjects(); Undo.PerformUndo(); Assert.That(settings.data.sceneMusic, Is.Empty);
             Undo.PerformRedo();
             Assert.That(settings.data.sceneMusic.Single().sceneGuid, Is.EqualTo(First));
-            Assert.That(settings.data.sceneMusic.Single().music.Resource, Is.SameAs(clip));
+            AssertStoredClip(settings.data.sceneMusic.Single().music.Resource);
             Assert.That(settings.data.sceneMusic.Single().music.Overrides.Gain.Value, Is.Zero);
         }
         [Test] public void InactiveModuleDoesNotBlockCoreAssetScan() {

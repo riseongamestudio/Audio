@@ -84,11 +84,11 @@ def main():
         copy_source(source, destination)
         dependencies[name] = 'file:' + destination.as_posix()
     if args.scene == 'with' and 'com.riseon.scene' not in dependencies:
-        dependencies['com.riseon.scene'] = '3.0.0'
+        dependencies['com.riseon.scene'] = '4.0.0'
     if args.debug == 'with' and 'com.riseon.debug' not in dependencies:
-        dependencies['com.riseon.debug'] = '3.0.1'
+        dependencies['com.riseon.debug'] = '4.0.0'
     manifest = {'dependencies': dependencies,
-                'testables': ['com.riseon.audio', 'com.riseon.bootstrapper'] + [name for name in sources if name in ('com.riseon.data', 'com.riseon.achievement')],
+                'testables': ['com.riseon.audio', 'com.riseon.bootstrap'] + [name for name in sources if name in ('com.riseon.data', 'com.riseon.achievement')],
                 'scopedRegistries': [
                     {'name': 'RiseOn', 'url': 'https://upm.riseongamestudio.com', 'scopes': ['com.riseon']},
                     {'name': 'OpenUPM', 'url': 'https://package.openupm.com', 'scopes': ['com.cysharp', 'com.annulusgames']}]}

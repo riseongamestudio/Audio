@@ -1,4 +1,4 @@
-﻿﻿﻿using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -7,7 +7,7 @@ namespace RiseOn.Audio.Generator {
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class AudioAnalyzer : DiagnosticAnalyzer {
         private static readonly DiagnosticDescriptor direct = new("AUD001", "Use RiseOn Audio ownership", "Use AudioSdk/handles and SetVolume; pause audio through IAudioPauseHandler.Pause() and dispose its handle instead of {0}", "RiseOn.Audio", DiagnosticSeverity.Warning, true);
-        private static readonly ImmutableHashSet<string> exempt = ImmutableHashSet.Create("RiseOn.Audio", "RiseOn.Audio.Editor", "RiseOn.Audio.Debug", "RiseOn.Core", "RiseOn.Core.Editor", "RiseOn.Core.Pause", "RiseOn.Core.UI", "RiseOn.Core.Network", "RiseOn.Core.Renderers", "RiseOn.Core.LitMotion");
+        private static readonly ImmutableHashSet<string> exempt = ImmutableHashSet.Create("RiseOn.Audio", "RiseOn.Audio.Editor", "RiseOn.Audio.Debug", "RiseOn.Core", "RiseOn.Core.Editor", "RiseOn.Core.Pause", "RiseOn.Core.UI", "RiseOn.Core.Network", "RiseOn.Core.Renderer", "RiseOn.Core.LitMotion");
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(direct);
         public override void Initialize(AnalysisContext context) {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None); context.EnableConcurrentExecution();

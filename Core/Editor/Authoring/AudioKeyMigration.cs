@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -12,12 +12,12 @@ namespace RiseOn.Audio.Editor {
         private const string Path = "UserSettings/RiseOnAudioKeyMigration.json";
         [Serializable] private sealed class Entry { public string owner, property, guid; public bool music; }
         [Serializable] private sealed class Plan { public string catalog; public List<Entry> entries = new(); }
-        [MenuItem("RiseOn/Audio/Migration/Preview selected key fields")]
+        [MenuItem("RiseOn/Tools/Audio Key Migration/Preview selected key fields", priority = 2000)]
         private static void PreviewMenu() {
             try { EditorUtility.DisplayDialog("Audio key migration", PreviewSelected(), "OK"); }
             catch (Exception error) { UnityEngine.Debug.LogError(error.Message); }
         }
-        [MenuItem("RiseOn/Audio/Migration/Apply captured key fields")]
+        [MenuItem("RiseOn/Tools/Audio Key Migration/Apply captured key fields", priority = 2000)]
         private static void ApplyMenu() {
             try { EditorUtility.DisplayDialog("Audio key migration", Apply(), "OK"); }
             catch (Exception error) { UnityEngine.Debug.LogError(error.Message); }

@@ -1,4 +1,4 @@
-﻿﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -147,6 +147,16 @@ namespace RiseOn.Audio {
             if (!paused) { voice.source.Play(); voice.observed = voice.source.isPlaying; }
         }
         internal bool IsActive(int slot, long generation) { return slot >= 0 && slot < voices.Count && voices[slot].generation == generation && voices[slot].active; }
+        internal bool SetVoiceGain(int slot, float gain) {
+            AudioValidation.Gain(gain);
+            voices[slot].source.volume = gain;
+            return true;
+        }
+        internal bool SetVoicePitch(int slot, float pitch) {
+            AudioValidation.Pitch(pitch);
+            voices[slot].source.pitch = pitch;
+            return true;
+        }
         internal void Stop(int slot, long generation) { if (slot >= 0 && slot < voices.Count && voices[slot].generation == generation && voices[slot].active) Clear(voices[slot], "Sfx"); }
         internal void StopResource(AudioResource resource) {
             CheckThread(); AudioValidation.Resource(resource);
