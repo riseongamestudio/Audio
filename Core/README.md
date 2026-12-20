@@ -20,7 +20,7 @@ Install licensed Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`. Dependencie
 
 <!-- riseon:self-install -->
 ```json
-{"com.riseon.audio": "5.0.11"}
+{"com.riseon.audio": "5.0.12"}
 ```
 <!-- /riseon:self-install -->
 
@@ -33,6 +33,17 @@ Author an audio catalog in Project Settings > RiseOn > Audio, apply it, then use
 ## Quick start
 
 Use `SfxKeys` and `MusicKeys` with the Audio SDK after applying settings.
+
+### Headless authoring actions
+
+The Editor registers typed, read-only-preview actions for the official Unity CLI:
+
+- `audio.settings.create` creates the project-owned authoring asset and mixer template without replacing an existing folder.
+- `audio.settings.validate` checks the authoring data, mixer/resources, generated keys and applied runtime asset without writing.
+- `audio.catalog.preview` lists the exact generated/runtime outputs and refuses key renames that need caller refactoring.
+- `audio.catalog.apply` rechecks the preview revision and output allowlist, then invokes the same Audio compiler as Project Settings. It never opens a modal or rewrites caller scripts.
+
+Preview every mutation and apply the returned plan with its revision and request ID. A stale plan is rejected; an unchanged catalog is a `noOp`.
 
 ## Components
 

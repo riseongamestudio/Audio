@@ -6,7 +6,13 @@ using UnityEditor;
 namespace RiseOn.Audio.Editor {
     [InitializeOnLoad]
     internal static class AudioIssueProviderRegistration {
-        static AudioIssueProviderRegistration() { ProviderRegistry.Register(new AudioIssueProvider()); }
+        static AudioIssueProviderRegistration() {
+            Revision.RegisterContext("audio.authoring", AudioSetupAction.AuthoringRevision);
+            var actions = new List<ICoreAction>();
+            foreach (var id in new[] { AudioSetupAction.SettingsCreate, AudioSetupAction.SettingsValidate, AudioSetupAction.CatalogPreview, AudioSetupAction.CatalogApply })
+                ProviderRegistry.Register<EmptyActionInput>(new AudioSetupAction(id), actions);
+            ProviderRegistry.Register(new AudioIssueProvider(), actions.ToArray());
+        }
     }
     internal sealed class AudioIssueProvider : IIssueProvider {
         public string Id => "audio";
