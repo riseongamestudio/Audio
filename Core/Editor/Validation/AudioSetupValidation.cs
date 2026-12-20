@@ -39,7 +39,7 @@ namespace RiseOn.Audio.Editor {
         internal static void Resource(AudioResource resource, bool music) {
             AudioValidation.Resource(resource); if (resource is AudioClip clip) { if (clip.loadState is AudioDataLoadState.Failed) throw new InvalidOperationException("Audio clip failed to load: " + clip.name); return; }
             var version = Application.unityVersion;
-            var supported = version.StartsWith("6000.3.", StringComparison.Ordinal) || version.StartsWith("6000.7.", StringComparison.Ordinal);
+            var supported = version.StartsWith("6000.7.", StringComparison.Ordinal);
             if (!supported || resource.GetType().FullName is not "UnityEngine.Audio.AudioRandomContainer") throw new InvalidOperationException("Unsupported ARC schema: " + resource.name);
             using var serialized = new SerializedObject(resource);
             var elements = serialized.FindProperty("m_Elements");

@@ -35,7 +35,6 @@ namespace RiseOn.Audio.Tests {
             Assert.That(AudioCompiler.Hash(data), Is.EqualTo(Digest(normalized)));
             Assert.That(AudioCompiler.Hash(data), Is.EqualTo(AudioCompiler.Hash(WithClip(clip))), "Equivalent configurations retain the same fingerprint.");
         }
-#if UNITY_6000_7_OR_NEWER
         [Test] public void SavedClipEntityIdOutsideInt32HashesWithoutOverflow() {
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/AudioVerification/Tone.wav");
             Assert.That(clip, Is.Not.Null, "Prepare the isolated Audio acceptance fixture first.");
@@ -50,7 +49,6 @@ namespace RiseOn.Audio.Tests {
             Assert.That(hasWideToken, Is.True, "This Unity 6.7 regression fixture must serialize a real 64-bit entity reference.");
             Assert.DoesNotThrow(() => AudioCompiler.Hash(WithClip(clip)));
         }
-#endif
         [Test] public void NullReferencesStillNormalizeToNull() {
             var data = new AudioConfiguration();
             string json = JsonUtility.ToJson(data);

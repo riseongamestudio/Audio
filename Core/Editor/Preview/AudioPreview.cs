@@ -5,11 +5,6 @@ using LitMotion;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
-#if UNITY_6000_7_OR_NEWER
-using PreviewOwnerId = UnityEngine.EntityId;
-#else
-using PreviewOwnerId = System.Int32;
-#endif
 namespace RiseOn.Audio.Editor {
     [InitializeOnLoad]
     internal static class AudioPreview {
@@ -23,7 +18,7 @@ namespace RiseOn.Audio.Editor {
             internal MotionHandle fade;
             internal double time, began;
         }
-        private static readonly Dictionary<PreviewOwnerId, Session> sessions = new();
+        private static readonly Dictionary<EntityId, Session> sessions = new();
         private static readonly ManualMotionDispatcher dispatcher = new();
         private static double previous;
         static AudioPreview() {
@@ -60,7 +55,7 @@ namespace RiseOn.Audio.Editor {
             if (!Application.isPlaying) {
                 session.host = new GameObject("Audio preview") { hideFlags = HideFlags.HideAndDontSave };
                 session.source = session.host.AddComponent<AudioSource>(); session.source.playOnAwake = false; session.source.spatialBlend = 0; session.source.ignoreListenerPause = false;
-                if (UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length is 0) session.host.AddComponent<AudioListener>();
+                if (UnityEngine.Object.FindObjectsByType<AudioListener>().Length is 0) session.host.AddComponent<AudioListener>();
             }
             sessions.Add(OwnerId(owner), session); return session;
         }
@@ -68,14 +63,8 @@ namespace RiseOn.Audio.Editor {
         internal static void Stop(AudioPreviewOwner owner) {
             foreach (var id in sessions.Where(pair => ReferenceEquals(pair.Value.owner, owner)).Select(pair => pair.Key).ToArray()) Stop(id);
         }
-        private static PreviewOwnerId OwnerId(EditorWindow owner) {
-#if UNITY_6000_7_OR_NEWER
-            return owner.GetEntityId();
-#else
-            return owner.GetInstanceID();
-#endif
-        }
-        private static void Stop(PreviewOwnerId id) {
+        private static EntityId OwnerId(EditorWindow owner) { return owner.GetEntityId(); }
+        private static void Stop(EntityId id) {
             if (!sessions.Remove(id, out var session)) return;
             session.sfx.Stop(); session.music.Dispose(); session.fade.TryCancel();
             if (sessions.Count is 0) dispatcher.Reset();

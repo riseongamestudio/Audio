@@ -86,7 +86,7 @@ def main():
     if args.scene == 'with' and 'com.riseon.scene' not in dependencies:
         dependencies['com.riseon.scene'] = '4.0.0'
     if args.debug == 'with' and 'com.riseon.debug' not in dependencies:
-        dependencies['com.riseon.debug'] = '4.0.0'
+        dependencies['com.riseon.debug'] = '5.0.14'
     manifest = {'dependencies': dependencies,
                 'testables': ['com.riseon.audio', 'com.riseon.bootstrap'] + [name for name in sources if name in ('com.riseon.data', 'com.riseon.achievement')],
                 'scopedRegistries': [

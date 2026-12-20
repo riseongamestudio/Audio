@@ -20,7 +20,7 @@ Install licensed Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`. Dependencie
 
 <!-- riseon:self-install -->
 ```json
-{"com.riseon.audio": "5.0.10"}
+{"com.riseon.audio": "5.0.11"}
 ```
 <!-- /riseon:self-install -->
 
@@ -37,6 +37,10 @@ Use `SfxKeys` and `MusicKeys` with the Audio SDK after applying settings.
 ## Components
 
 The package contains pooled effects, music playback, scene integration, and build validation.
+
+Debug commands are optional and support `com.riseon.debug` versions `>=5.0.0 <6.0.0` (the settings installer defaults to `5.0.14`). The bridge compiles in the Editor and in players with `DEBUG_TOOLS`; it stays inactive until Audio finishes booting. Debug is not a required package dependency.
+
+Preview ownership uses Unity 6.7 `EntityId` values directly. Audio Random Container authoring validation targets the Unity 6000.7 schema.
 
 ## Change log
 
