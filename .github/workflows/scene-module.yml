@@ -1,10 +1,26 @@
 name: Audio optional Scene module
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -I tools/test_optional_contracts.py -v
   unity:
-    # The licensed runner supplies Unity 6000.7.19f1 (Android/iOS modules),
+    needs: contracts
+    # Only trusted branches may execute on the licensed Windows runner.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && vars.RISEON_UNITY_RUNNER == 'enabled')
+    # The licensed runner supplies Unity 6000.7.0f1 (Android/iOS modules),
     # Odin and the UPM HiddenDesk launcher through these environment paths.
     runs-on: [self-hosted, Windows, riseon-unity]
     timeout-minutes: 90
@@ -23,7 +39,7 @@ jobs:
             --unity "$env:RISEON_UNITY" `
             --odin-source "$env:RISEON_ODIN_SOURCE" `
             --hiddendesk "$env:RISEON_HIDDENDESK" `
-            --output "$env:RUNNER_TEMP/u" `
+            --output "$env:RUNNER_TEMP/u-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}" `
             --scene ${{ matrix.scene }} `
             --debug ${{ matrix.debug }} `
             --timeout 600 @profileArgs
@@ -31,4 +47,4 @@ jobs:
         if: always()
         with:
           name: audio-scene-${{ matrix.scene }}-odin-${{ matrix.odin }}-debug-${{ matrix.debug }}
-          path: ${{ runner.temp }}/u-reports
+          path: ${{ runner.temp }}/u-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}-reports

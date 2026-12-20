@@ -9,7 +9,7 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace RiseOn.Audio.Editor {
     internal static class AudioDebugModule {
         private const string Package = "com.riseon.debug";
-        private const string Version = "5.0.14";
+        private const string Version = "5.0.8";
         private static readonly PackAdapter debug = new("Debug", Package, "../Debug");
         private static readonly PackAdapters adapters = new(typeof(AudioProjectSettings), debug);
         internal static bool Supports(string version) {

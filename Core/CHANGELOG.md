@@ -4,7 +4,7 @@
 
 ## [5.0.11] - 2026-12-20
 
-- Enable the optional Debug bridge for Debug 5.x and update its settings installer, compatibility tests, and matrix profile to Debug 5.0.14.
+- Enable the optional Debug bridge for Debug 5.x and update its settings installer, compatibility tests, and matrix profile to Debug 5.0.8.
 - Use Unity 6.7 EntityId directly for preview ownership and remove the older Editor/schema branches.
 - Reconcile the released Unity 6.7 fixes with default-branch dependency upgrades and workflow pins.
 

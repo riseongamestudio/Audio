@@ -82,11 +82,11 @@ def main():
     for name, source in sources.items():
         destination = project / 'LocalPackages' / name
         copy_source(source, destination)
-        dependencies[name] = 'file:' + destination.as_posix()
+        dependencies[name] = 'file:../LocalPackages/' + name
     if args.scene == 'with' and 'com.riseon.scene' not in dependencies:
         dependencies['com.riseon.scene'] = '4.0.0'
     if args.debug == 'with' and 'com.riseon.debug' not in dependencies:
-        dependencies['com.riseon.debug'] = '5.0.14'
+        dependencies['com.riseon.debug'] = '5.0.8'
     manifest = {'dependencies': dependencies,
                 'testables': ['com.riseon.audio', 'com.riseon.bootstrap'] + [name for name in sources if name in ('com.riseon.data', 'com.riseon.achievement')],
                 'scopedRegistries': [
