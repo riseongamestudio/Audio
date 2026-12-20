@@ -9,6 +9,15 @@ namespace RiseOn.Audio.Editor {
         internal const string Path = Folder + "/Editor/Audio.asset";
         internal const string RuntimePath = Folder + "/Resources/RiseOnAudioSettings.asset";
         internal const string OutputPath = Folder + "/Generated/AudioKeys.g.cs";
+        internal const string MixerTemplate = "Packages/com.riseon.audio/Editor/Templates/Audio.mixer";
+        internal static string MixerTemplateFile() {
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(MixerTemplate);
+            if (package == null || string.IsNullOrEmpty(package.resolvedPath))
+                throw new InvalidOperationException("The Audio package could not be resolved.");
+            var file = System.IO.Path.Combine(package.resolvedPath, "Editor/Templates/Audio.mixer");
+            if (!File.Exists(file)) throw new InvalidOperationException("The packaged mixer template is missing.");
+            return file;
+        }
         [SerializeField] internal AudioConfiguration data = new();
         [SerializeField, HideInInspector] internal AudioConfiguration applied;
         [SerializeField, HideInInspector] internal string appliedNamespace;
@@ -22,11 +31,10 @@ namespace RiseOn.Audio.Editor {
         }
         internal static AudioProjectSettings Create() {
             if (Find()) throw new InvalidOperationException("Audio setup already exists.");
-            const string template = "Packages/com.riseon.audio/Editor/Templates/Audio.mixer";
-            if (!File.Exists(template)) throw new FileNotFoundException("The packaged mixer template is missing.", template);
+            MixerTemplateFile();
             if (Directory.Exists(Folder)) throw new IOException("Audio setup destination already exists. Move existing files or assign your existing mixer explicitly.");
             Directory.CreateDirectory(Folder + "/Editor"); Directory.CreateDirectory(Folder + "/Resources"); Directory.CreateDirectory(Folder + "/Generated"); AssetDatabase.Refresh();
-            if (!AssetDatabase.CopyAsset(template, Folder + "/Audio.mixer")) throw new IOException("Could not copy the Audio mixer template.");
+            if (!AssetDatabase.CopyAsset(MixerTemplate, Folder + "/Audio.mixer")) throw new IOException("Could not copy the Audio mixer template.");
             var asset = CreateInstance<AudioProjectSettings>(); asset.data.mixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>(Folder + "/Audio.mixer");
             AssetDatabase.CreateAsset(asset, Path); Undo.RegisterCreatedObjectUndo(asset, "Create Audio setup"); DeferredSave.Request(asset); return asset;
         }

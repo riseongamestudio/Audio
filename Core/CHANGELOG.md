@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [5.0.12] - 2026-12-20
+
+- Add typed, headless Core AI CLI actions to create, validate, preview and apply Audio authoring and generated catalog outputs.
+- Bind Apply to a fresh revision and explicit output allowlist, reject key renames that require caller refactoring, and avoid no-op rewrites or modal dialogs.
+
 ## [5.0.11] - 2026-12-20
 
 - Enable the optional Debug bridge for Debug 5.x and update its settings installer, compatibility tests, and matrix profile to Debug 5.0.8.
