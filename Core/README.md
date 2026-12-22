@@ -69,6 +69,24 @@ The Editor registers typed, read-only-preview actions for the official Unity CLI
 
 Preview every mutation and apply the returned plan with its revision and request ID. A stale plan is rejected; an unchanged catalog is a `noOp`.
 
+```csharp
+using RiseOn.Audio;
+using Game.Audio;   // the code namespace set on the Audio page
+using UnityEngine;
+
+public sealed class MenuAudio : MonoBehaviour {
+    private MusicHandle music;
+
+    private void Start() {
+        music = AudioSdk.PushMusic(MusicKeys.Menu);   // row "Menu" of your Music catalog
+    }
+
+    public void Click() => AudioSdk.PlaySfx(SfxKeys.Click);   // row "Click" of your SFX catalog
+
+    private void OnDestroy() => music.Dispose();
+}
+```
+
 ## Components
 
 The package contains pooled effects, music playback, scene integration, and build validation.
