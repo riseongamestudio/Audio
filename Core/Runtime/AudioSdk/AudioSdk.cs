@@ -6,8 +6,6 @@ using UnityEngine;
 using UnityEngine.Audio;
 namespace RiseOn.Audio {
     public static class AudioSdk {
-        private static readonly List<Action> readyObservers = new();
-        private static readonly List<Action<AudioSettingsSnapshot>> settingsObservers = new();
         private static AudioSettingsSnapshot? initial;
         private static long sequence;
         internal static AudioManager manager;
@@ -16,7 +14,12 @@ namespace RiseOn.Audio {
         private static PlayResult NotConfigured => new(PlayCode.NotConfigured);
         public static AudioBootStep Boot { get; } = new();
         public static bool IsReady => manager && manager.ready;
-        public static AudioSettingsSnapshot Settings => off ? initial ?? AudioSettingsSnapshot.Default : Current.snapshot;
+        /// <summary>The volumes in force. Before audio is ready these are the ones passed to <see cref="ApplySettings"/>, or the defaults.</summary>
+        public static AudioSettingsSnapshot Settings => IsReady ? Current.snapshot : initial ?? AudioSettingsSnapshot.Default;
+        /// <summary>Raised on the main thread when audio becomes ready and when the volumes change. Read <see cref="Settings"/> for the current ones.</summary>
+        public static event Action<AudioSettingsSnapshot> SettingsChanged;
+        // For the pack's own modules, which attach to every new audio manager.
+        internal static event Action ManagerReady;
         internal static AudioManager Current { get { if (!IsReady) throw new InvalidOperationException("AudioBootStep must finish before using AudioSdk."); manager.CheckThread(); return manager; } }
         public static PlayResult PlaySfx(SfxKey key, SfxOptions options = default) { if (off) return NotConfigured; var state = Current; return state.Play(state.config.Resolve(key), options); }
         public static PlayResult PlaySfx(AudioResource resource, SfxOptions options = default) { return off ? NotConfigured : Current.Play(new Sfx(resource), options); }
@@ -35,7 +38,7 @@ namespace RiseOn.Audio {
         public static MusicHandle PushMusic(AudioResource resource) { return off ? default : Current.Push(new Music(resource)); }
         public static MusicHandle PushMusic(Music sound) { return off ? default : Current.Push(sound); }
         public static void SetMusicPitch(float multiplier) { if (off) return; Current.SetPitch(multiplier); }
-        public static void SetVolume(AudioGroup group, float value01) { AudioValidation.Gain(value01); var next = Settings; next.Set(group, value01); ApplySettings(next); }
+        public static void SetVolume(AudioGroup group, float value01) { AudioValidation.Gain(value01); var next = off ? Settings : Current.snapshot; next.Set(group, value01); ApplySettings(next); }
         public static float GetVolume(AudioGroup group) { return Settings.Get(group); }
         public static void ApplySettings(AudioSettingsSnapshot snapshot) {
             snapshot.Validate();
@@ -44,28 +47,23 @@ namespace RiseOn.Audio {
         }
         /// <summary>Call when a slider gesture or another volume edit finishes.</summary>
         public static void SaveSettings() { if (!off) Current.Save(); }
-        public static IDisposable ObserveReady(Action callback) {
-            if (callback == null) throw new ArgumentNullException(nameof(callback));
-            readyObservers.Add(callback);
-            try { if (IsReady) callback(); } catch { readyObservers.Remove(callback); throw; }
-            return new Subscription(() => readyObservers.Remove(callback));
-        }
-        public static IDisposable ObserveSettings(Action<AudioSettingsSnapshot> callback) {
-            if (callback == null) throw new ArgumentNullException(nameof(callback));
-            settingsObservers.Add(callback);
-            try { if (IsReady || off) callback(Settings); } catch { settingsObservers.Remove(callback); throw; }
-            return new Subscription(() => settingsObservers.Remove(callback));
-        }
         internal static void TurnOff() { off = true; NotifySettings(Settings); }
-        internal static void NotifySettings(AudioSettingsSnapshot snapshot) { foreach (var callback in settingsObservers.ToArray()) { try { callback(snapshot); } catch (Exception error) { UnityEngine.Debug.LogException(error); } } }
-        internal static void NotifyReady() { NotifySettings(manager.snapshot); foreach (var callback in readyObservers.ToArray()) { try { callback(); } catch (Exception error) { UnityEngine.Debug.LogException(error); } } }
+        internal static void NotifySettings(AudioSettingsSnapshot snapshot) {
+            if (SettingsChanged is not { } handlers) return;
+            foreach (Action<AudioSettingsSnapshot> handler in handlers.GetInvocationList()) { try { handler(snapshot); } catch (Exception error) { UnityEngine.Debug.LogException(error); } }
+        }
+        internal static void NotifyReady() {
+            NotifySettings(manager.snapshot);
+            if (ManagerReady is not { } handlers) return;
+            foreach (Action handler in handlers.GetInvocationList()) { try { handler(); } catch (Exception error) { UnityEngine.Debug.LogException(error); } }
+        }
         internal static long NewSession() { return Interlocked.Increment(ref sequence); }
         internal static AudioSettingsSnapshot? Initial => initial;
         internal static void Stop(long session, int slot, long generation) { if (!manager || manager.session != session) return; manager.CheckThread(); manager.Stop(slot, generation); }
         internal static void Remove(long session, long entry) { if (!manager || manager.session != session) return; manager.CheckThread(); manager.Remove(entry); }
         internal static void SetBackground(Music? music) { if (off) return; Current.SetBackground(music); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() { Shutdown(); initial = null; readyObservers.Clear(); settingsObservers.Clear(); }
+        private static void Reset() { Shutdown(); initial = null; SettingsChanged = null; ManagerReady = null; }
         internal static void Shutdown() {
             off = false;
             if (manager) {
@@ -73,11 +71,6 @@ namespace RiseOn.Audio {
                 try { old.Shutdown(); }
                 finally { if (old) { if (Application.isPlaying) UnityEngine.Object.Destroy(old.gameObject); else UnityEngine.Object.DestroyImmediate(old.gameObject); } }
             }
-        }
-        private sealed class Subscription : IDisposable {
-            private Action release;
-            internal Subscription(Action release) { this.release = release; }
-            public void Dispose() { var action = release; release = null; action?.Invoke(); }
         }
     }
 }

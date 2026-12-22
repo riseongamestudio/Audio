@@ -274,10 +274,13 @@ namespace RiseOn.Audio.Tests {
             gameObject.SetActive(true); Assert.That(manager.MusicCount, Is.EqualTo(1)); gameObject.SetActive(false); Assert.That(manager.MusicCount, Is.Zero);
             gameObject.SetActive(true); Assert.That(manager.MusicCount, Is.EqualTo(1)); UnityEngine.Object.Destroy(gameObject); yield return null; Assert.That(manager.MusicCount, Is.Zero);
         }
-        [Test] public void SettingsObserversAreStickyAtomicAndSuppressDuplicates() {
-            int count = 0; using var observer = AudioSdk.ObserveSettings(_ => ++count); Assert.That(count, Is.EqualTo(1));
-            var next = AudioSettingsSnapshot.Default; next.Master = 0.5f; next.Music = 0; AudioSdk.ApplySettings(next); Assert.That(count, Is.EqualTo(2)); AudioSdk.ApplySettings(next); Assert.That(count, Is.EqualTo(2));
-            next.Sfx = float.NaN; Assert.Throws<ArgumentOutOfRangeException>(() => AudioSdk.ApplySettings(next)); Assert.That(AudioSdk.GetVolume(AudioGroup.Master), Is.EqualTo(0.5f)); Assert.That(count, Is.EqualTo(2));
+        [Test] public void SettingsChangedIsAtomicAndSuppressesDuplicates() {
+            int count = 0; Action<AudioSettingsSnapshot> counter = _ => ++count; AudioSdk.SettingsChanged += counter;
+            try {
+                Assert.That(count, Is.Zero);
+                var next = AudioSettingsSnapshot.Default; next.Master = 0.5f; next.Music = 0; AudioSdk.ApplySettings(next); Assert.That(count, Is.EqualTo(1)); AudioSdk.ApplySettings(next); Assert.That(count, Is.EqualTo(1));
+                next.Sfx = float.NaN; Assert.Throws<ArgumentOutOfRangeException>(() => AudioSdk.ApplySettings(next)); Assert.That(AudioSdk.GetVolume(AudioGroup.Master), Is.EqualTo(0.5f)); Assert.That(count, Is.EqualTo(1));
+            } finally { AudioSdk.SettingsChanged -= counter; }
         }
         [Test] public void SavingWaitsForGestureEndAndDisabledSavingNeverTouchesPrefs() {
             AudioSdk.SetVolume(AudioGroup.Master, 0.3f); Assert.That(PlayerPrefs.HasKey(AudioManager.PrefsKey), Is.False); AudioSdk.SaveSettings(); Assert.That(PlayerPrefs.HasKey(AudioManager.PrefsKey));
@@ -328,21 +331,23 @@ namespace RiseOn.Audio.Tests {
         [Test] public void AudioWithoutAUsableSetupStaysSilentAndKeepsVolumes() {
             AudioSdk.Shutdown(); AudioSdk.TurnOff();
             try {
-                float heard = -1; using var volumes = AudioSdk.ObserveSettings(value => heard = value.Sfx);
+                float heard = -1; Action<AudioSettingsSnapshot> listener = value => heard = value.Sfx; AudioSdk.SettingsChanged += listener;
                 Assert.That(AudioSdk.IsReady, Is.False);
                 Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.NotConfigured));
                 Assert.That(AudioSdk.PlaySfxDelayedAsync(first, 1, CancellationToken.None).GetAwaiter().GetResult().Code, Is.EqualTo(PlayCode.NotConfigured));
                 Assert.DoesNotThrow(() => { AudioSdk.StopSfx(first); AudioSdk.PushMusic(first).Dispose(); AudioSdk.SetMusicPitch(1); AudioSdk.SaveSettings(); });
                 AudioSdk.SetVolume(AudioGroup.Sfx, 0.25f);
                 Assert.That(AudioSdk.GetVolume(AudioGroup.Sfx), Is.EqualTo(0.25f)); Assert.That(heard, Is.EqualTo(0.25f));
+                AudioSdk.SettingsChanged -= listener;
             } finally { AudioSdk.Shutdown(); }
         }
         [UnityTest] public IEnumerator BootUsesRealStartAndReadsPauseBeforeAutoMusic() {
             AudioSdk.Shutdown(); using var pause = IAudioPauseHandler.Pause(); using var harness = new BootHarness(null, AudioSdk.Boot);
-            int notifications = 0; using var ready = AudioSdk.ObserveReady(() => ++notifications);
+            int notifications = 0; Action counter = () => ++notifications; AudioSdk.ManagerReady += counter;
             harness.Start(); for (int frame = 0; frame < 90 && !harness.Completed.IsCompleted; frame++) { harness.Tick(); yield return null; }
             Assert.That(harness.Completed.IsCompleted, Is.True); Assert.That(AudioSdk.IsReady, Is.True); Assert.That(AudioSdk.manager.started, Is.True); Assert.That(notifications, Is.EqualTo(1));
             Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.Accepted)); Assert.That(AudioSdk.manager.GetComponentsInChildren<AudioSource>().Where(source => source.resource).All(source => !source.isPlaying), Is.True);
+            AudioSdk.ManagerReady -= counter;
         }
     }
 }

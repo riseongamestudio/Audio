@@ -1,20 +1,15 @@
-﻿using System;
-using RiseOn.Scene;
+﻿using RiseOn.Scene;
 using UnityEngine;
 
 namespace RiseOn.Audio.Scene {
     internal sealed class AudioSceneManager : MonoBehaviour {
-        private static IDisposable ready;
         private AudioConfiguration settings;
         private Music? defaultMusic;
         private SceneId current;
         private bool synchronized;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() { ready?.Dispose(); ready = null; }
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
-        private static void Register() { ready = AudioSdk.ObserveReady(Attach); }
+        private static void Register() { AudioSdk.ManagerReady -= Attach; AudioSdk.ManagerReady += Attach; }
 
         private static void Attach() {
             var audio = AudioSdk.Current.config;

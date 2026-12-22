@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Breaking:** `AudioSdk.ObserveSettings(callback)` -> the `AudioSdk.SettingsChanged` event. It does not replay the current volumes: read `AudioSdk.Settings`, which no longer throws before audio is ready.
+- **Breaking:** `AudioSdk.ObserveReady(callback)` is removed; use `await AudioSdk.Boot.WhenReady()`.
 - **Breaking:** the Audio Key Migration menus are removed.
 - **Breaking:** `PlayStatus` -> `PlayCode` and `PlayResult.Status` -> `Code`; `IsSuccess` is true for Accepted and AlreadyPlaying.
 - **Breaking:** `Task<PlayResult> PlaySfxDelayed(sound, seconds, lifetime, options)` -> `UniTask<PlayResult> PlaySfxDelayedAsync(sound, seconds, options, token)`; the token moved last.
