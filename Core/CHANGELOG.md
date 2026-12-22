@@ -1,5 +1,9 @@
 # Audio Core change log
 
+## [6.0.1] - 2026-12-23
+
+- Same package content as 6.0.0; the repository contract checks now match it.
+
 ## [6.0.0] - 2026-12-23
 
 - **Breaking:** `AudioSdk.ObserveSettings(callback)` -> the `AudioSdk.SettingsChanged` event. It does not replay the current volumes: read `AudioSdk.Settings`, which no longer throws before audio is ready.
