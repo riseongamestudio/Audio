@@ -48,6 +48,10 @@ namespace RiseOn.Audio {
         internal const string ResourcePath = "RiseOnAudioSettings";
         [SerializeField] internal AudioConfiguration data = new();
         [SerializeField] internal string fingerprint;
+        /// <summary>Why this session runs without audio, or null when the applied setup is usable.</summary>
+        internal static string Problem() {
+            try { Load().data.Validate(); return null; } catch (Exception error) { return error.Message; }
+        }
         internal static AudioSettings Load() { return Resources.Load<AudioSettings>(ResourcePath) ?? throw new InvalidOperationException("Create and Apply audio setup in Project Settings > RiseOn > Audio."); }
     }
 }
