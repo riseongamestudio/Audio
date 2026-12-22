@@ -14,17 +14,41 @@ Audio playback and authoring for Unity 6000.7.0f1.
 
 ## Requirements
 
-Install licensed Odin Inspector 4.1 and define `ODIN_INSPECTOR_4_1`. Dependencies are resolved from the RiseOn registry.
+| Dependency | Installation | Purpose |
+|---|---|---|
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.core` | Automatic, RiseOn registry | Settings pages and shared utilities |
+| `com.riseon.core.pause` | Automatic, RiseOn registry | Pauses audio with the game |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Initializes audio at boot |
+| `com.riseon.serialization` | Automatic, RiseOn registry | Settings types |
+| `com.annulusgames.lit-motion` | Automatic, OpenUPM registry | Animation |
+| `com.unity.modules.audio` | Automatic, built into Unity | Unity audio |
+
+The `ODIN_INSPECTOR_4_1` scripting symbol must be defined.
 
 ## Installation
 
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
+
 <!-- riseon:self-install -->
 ```json
-{"com.riseon.audio": "5.0.13"}
+{
+  "scopedRegistries": [
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.cysharp", "com.annulusgames"] }
+  ],
+  "dependencies": {
+    "com.riseon.audio": "5.0.13"
+  }
+}
 ```
 <!-- /riseon:self-install -->
 
-For a Git install use `https://github.com/riseongamestudio/Audio.git?path=/Core`. For a local install use `file:D:/path/to/Audio/Core`.
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Audio.git?path=/Core`. Keep the registries above: the dependencies come from them.
+
+Local: set the dependency to a `file:` path, `"com.riseon.audio": "file:D:/path/to/Audio/Core"`. Keep the registries above: the dependencies come from them.
 
 ## Overview
 
@@ -49,7 +73,7 @@ Preview every mutation and apply the returned plan with its revision and request
 
 The package contains pooled effects, music playback, scene integration, and build validation.
 
-Debug commands are optional and support `com.riseon.debug` versions `>=5.0.0 <6.0.0` (the settings installer defaults to `5.0.8`). The bridge compiles in the Editor and in players with `DEBUG_TOOLS`; it stays inactive until Audio finishes booting. Debug is not a required package dependency.
+Debug commands are optional and need `com.riseon.debug` (the settings installer adds it). The bridge compiles in the Editor and in players with `DEBUG_TOOLS`; it stays inactive until Audio finishes booting. Debug is not a required package dependency.
 
 Preview ownership uses Unity 6.7 `EntityId` values directly. Audio Random Container authoring validation targets the Unity 6000.7 schema.
 
