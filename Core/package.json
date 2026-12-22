@@ -10,6 +10,7 @@
     "name": "RiseOn"
   },
   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
     "com.riseon.core": "8.0.21",
     "com.riseon.core.pause": "3.0.0",
     "com.riseon.bootstrap": "6.0.11",

@@ -2,6 +2,7 @@
   "name": "RiseOn.Audio",
   "rootNamespace": "RiseOn.Audio",
   "references": [
+    "UniTask",
     "RiseOn.Core",
     "RiseOn.Core.Pause",
     "RiseOn.Serialization",

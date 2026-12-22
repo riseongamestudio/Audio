@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Bootstrap;
 using UnityEngine;
 namespace RiseOn.Audio {
@@ -8,7 +8,7 @@ namespace RiseOn.Audio {
         public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings(); settings.Stages.Add(new BootStageSettings("Initialize", "Preparing audio")); return settings; }
         public override bool CanRetry => true;
         public override void Declare(BootDeclaration declaration) { declaration.Stages<AudioStage>(); }
-        public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
+        public override async UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             AudioSdk.Shutdown();
             context.Begin(AudioStage.Initialize);
             string problem = AudioSettings.Problem();
@@ -24,7 +24,7 @@ namespace RiseOn.Audio {
                 var runner = host.AddComponent<AudioManager>(); AudioSdk.manager = runner;
                 runner.Initialize(settings);
                 // Start confirms Unity's mixer write boundary, independent of the boot caller's phase.
-                while (!runner.started) { token.ThrowIfCancellationRequested(); await context.NextFrame(token); }
+                while (!runner.started) { token.ThrowIfCancellationRequested(); await context.NextFrameAsync(token); }
                 token.ThrowIfCancellationRequested();
                 runner.FinishBoot(AudioSdk.Initial);
                 AudioSdk.NotifyReady(); context.Progress(1);
