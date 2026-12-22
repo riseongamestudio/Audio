@@ -16,28 +16,27 @@ namespace RiseOn.Audio.Editor {
         static AudioValidator() {
             AudioManager.resourceValidator = Resource;
             AssemblyReloadEvents.beforeAssemblyReload += AudioSdk.Shutdown;
-            EditorApplication.playModeStateChanged += state => {
-                if (state is not PlayModeStateChange.ExitingEditMode || Environment.GetCommandLineArgs().Contains("-runTests")) return;
-                var issues = BuildIssues().ToArray();
-                if (issues.Length is 0) return;
-                foreach (string issue in issues) UnityEngine.Debug.LogError("Audio: " + issue);
-                EditorApplication.isPlaying = false;
-            };
+            // Scanning every scene and Resources asset for sound references stays in the build.
+            PlayCheck.Register("Audio", AudioSettingsProvider.Page, () => SetupIssues(out _));
         }
         public void OnPreprocessBuild(BuildReport report) { var issues = BuildIssues().ToArray(); if (issues.Length > 0) throw new BuildFailedException(string.Join("\n", issues)); }
         internal static IEnumerable<string> ConfigurationIssues(AudioConfiguration data) => AudioSetupValidation.ConfigurationIssues(data);
         internal static void Mixer(AudioMixer mixer) => AudioSetupValidation.Mixer(mixer);
         internal static void Resource(AudioResource resource, bool music) => AudioSetupValidation.Resource(resource, music);
         internal static IEnumerable<string> BuildIssues() {
-            AudioProjectSettings settings;
-            try { settings = AudioProjectSettings.Find(); } catch (Exception error) { return new[] { error.Message }; }
-            if (!settings) return new[] { "Create Audio setup in Project Settings > RiseOn > Audio." };
-            var issues = ConfigurationIssues(settings.data).ToList();
-            try { AudioCompiler.ValidateApplied(settings); } catch (Exception error) { issues.Add(error.Message); }
+            var issues = SetupIssues(out var settings); if (!settings) return issues;
             var roots = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path)
                 .Concat(AssetFindUtility.Paths("t:Object").Where(path => path.StartsWith("Assets/", StringComparison.Ordinal) && path.Contains("/Resources/")))
                 .Concat(UnityEditor.PlayerSettings.GetPreloadedAssets().Where(asset => asset).Select(AssetDatabase.GetAssetPath));
             issues.AddRange(Scan(AssetDatabase.GetDependencies(roots.Distinct().ToArray(), true), false, settings.data)); return issues;
+        }
+        private static List<string> SetupIssues(out AudioProjectSettings settings) {
+            settings = null;
+            try { settings = AudioProjectSettings.Find(); } catch (Exception error) { return new() { error.Message }; }
+            if (!settings) return new() { "Create Audio setup in Project Settings > RiseOn > Audio." };
+            var issues = ConfigurationIssues(settings.data).ToList();
+            try { AudioCompiler.ValidateApplied(settings); } catch (Exception error) { issues.Add(error.Message); }
+            return issues;
         }
         internal static IEnumerable<string> Scan(IEnumerable<string> paths, bool audit, AudioConfiguration configuration = null) {
             var issues = new List<string>();

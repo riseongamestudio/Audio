@@ -324,6 +324,18 @@ namespace RiseOn.Audio.Tests {
             var initial=AudioSettingsSnapshot.Default;initial.Music=0;manager.FinishBoot(initial);
             Assert.That(AudioSdk.GetVolume(AudioGroup.Music),Is.Zero);AudioSdk.SetVolume(AudioGroup.Sfx,0.3f);AudioSdk.SaveSettings();Assert.That(PlayerPrefs.GetString(AudioManager.PrefsKey),Is.EqualTo("invalid prefs must not be read"));
         }
+        [Test] public void AudioWithoutAUsableSetupStaysSilentAndKeepsVolumes() {
+            AudioSdk.Shutdown(); AudioSdk.TurnOff();
+            try {
+                float heard = -1; using var volumes = AudioSdk.ObserveSettings(value => heard = value.Sfx);
+                Assert.That(AudioSdk.IsReady, Is.False);
+                Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.NotConfigured));
+                Assert.That(AudioSdk.PlaySfxDelayed(first, 1, CancellationToken.None).Result.Status, Is.EqualTo(PlayStatus.NotConfigured));
+                Assert.DoesNotThrow(() => { AudioSdk.StopSfx(first); AudioSdk.PushMusic(first).Dispose(); AudioSdk.SetMusicPitch(1); AudioSdk.SaveSettings(); });
+                AudioSdk.SetVolume(AudioGroup.Sfx, 0.25f);
+                Assert.That(AudioSdk.GetVolume(AudioGroup.Sfx), Is.EqualTo(0.25f)); Assert.That(heard, Is.EqualTo(0.25f));
+            } finally { AudioSdk.Shutdown(); }
+        }
         [UnityTest] public IEnumerator BootUsesRealStartAndReadsPauseBeforeAutoMusic() {
             AudioSdk.Shutdown(); using var pause = IAudioPauseHandler.Pause(); using var harness = new BootHarness(null, AudioSdk.Boot);
             int notifications = 0; using var ready = AudioSdk.ObserveReady(() => ++notifications);

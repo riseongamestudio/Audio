@@ -32,7 +32,7 @@ namespace RiseOn.Audio.Editor {
         internal static string LastStatus { get; private set; }
         internal static PlayStatus Play(EditorWindow owner, Sfx sound) {
             AudioValidator.Resource(sound.Resource, false);
-            var configuration = Application.isPlaying ? AudioSdk.Current.config : AudioProjectSettings.Find()?.data;
+            var configuration = AudioSdk.IsReady ? AudioSdk.manager.config : AudioProjectSettings.Find()?.data;
             var options = AudioValidation.Resolve(sound, configuration?.defaults ?? default);
             Stop(owner);
             var session = Create(owner); LastStatus = Application.isPlaying ? "Runtime preview" : "Edit mode preview";

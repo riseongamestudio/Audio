@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Bootstrap;
@@ -9,17 +8,18 @@ namespace RiseOn.Audio {
         public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings(); settings.Stages.Add(new BootStageSettings("Initialize", "Preparing audio")); return settings; }
         public override bool CanRetry => true;
         public override void Declare(BootDeclaration declaration) { declaration.Stages<AudioStage>(); }
-        public override IEnumerable<string> Validate() {
-            string issue = null;
-            try { AudioSettings.Load().data.Validate(); } catch (Exception error) { issue = error.Message; }
-            if (issue != null) yield return issue;
-        }
         public override async Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             AudioSdk.Shutdown();
             context.Begin(AudioStage.Initialize);
+            string problem = AudioSettings.Problem();
+            if (problem != null) {
+                // In the Editor PlayCheck reports this once. The build validator keeps it out of players, so there it is a real fault.
+                if (!Application.isEditor) UnityEngine.Debug.LogError("Audio is off: " + problem);
+                AudioSdk.TurnOff(); return BootResult.NotApplicable(problem, postcondition: true);
+            }
             try {
                 token.ThrowIfCancellationRequested();
-                var settings = AudioSettings.Load(); settings.data.Validate();
+                var settings = AudioSettings.Load();
                 var host = new GameObject("RiseOn Audio"); UnityEngine.Object.DontDestroyOnLoad(host);
                 var runner = host.AddComponent<AudioManager>(); AudioSdk.manager = runner;
                 runner.Initialize(settings);

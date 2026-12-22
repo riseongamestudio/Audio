@@ -1,6 +1,6 @@
 ﻿using System;
 namespace RiseOn.Audio {
-    public enum PlayStatus { Accepted, AlreadyPlaying, Cooldown, VoiceLimit, PendingLimit, Muted, ResourceFailed }
+    public enum PlayStatus { Accepted, AlreadyPlaying, Cooldown, VoiceLimit, PendingLimit, Muted, ResourceFailed, NotConfigured }
     public readonly struct PlayResult {
         public PlayStatus Status { get; }
         public SfxHandle Handle { get; }
