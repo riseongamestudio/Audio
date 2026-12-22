@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **Breaking:** the Audio Key Migration menus are removed.
+- The link to Bootstrap is the shared one, in the same place on every settings page.
+
 ## [5.0.13] - 2026-12-20
 
 - Require Core 8.0.21 so serialized CLI previews preserve unknown file hashes during Apply.

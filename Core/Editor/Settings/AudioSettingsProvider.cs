@@ -22,15 +22,6 @@ namespace RiseOn.Audio.Editor {
         static AudioSettingsProvider() { AssemblyReloadEvents.beforeAssemblyReload += () => { reloading = true; Dispose(); }; EditorApplication.quitting += Dispose; }
         private static string[] audit = Array.Empty<string>();
         [SettingsProvider] private static SettingsProvider Create() { return new(Page, SettingsScope.Project) { guiHandler = _ => Draw(), deactivateHandler = Deactivate, keywords = new[] { "audio", "sound", "music", "volume", "mixer", "SFX", "pool" } }; }
-        private static void DrawBootstrap() {
-            using (var section = Section.Foldout("Audio.Boot", "Bootstrap", "Configure startup order, progress and recovery in Bootstrap.", open: false)) {
-                if (section.Open) {
-                    EditorGUILayout.HelpBox("Audio has no step dependencies. Enable AudioSdk.Boot before callers and MusicOverride; supply a volume snapshot first when automatic saving is off. Creating settings does not enable a boot step.", MessageType.Info);
-                    if (GUILayout.Button("Open Bootstrap")) RiseOn.Bootstrap.Editor.BootSettingsNavigation.Open(AudioSdk.Boot);
-                }
-            }
-        }
-
         [MenuItem("RiseOn/Audio", priority = 1000)] private static void Open() { SettingsService.OpenProjectSettings(Page); }
         private static void Deactivate() {
             try {
@@ -57,9 +48,10 @@ namespace RiseOn.Audio.Editor {
             AudioSceneModule.DrawIssues();
             AudioDebugModule.DrawIssues();
             if (!settings) {
+                RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(AudioSdk.Boot, "Enable AudioSdk.Boot before callers and MusicOverride; supply a volume snapshot first when automatic saving is off.");
                 EditorGUILayout.HelpBox("Create settings and copy the mixer template to Assets/RiseOn/Audio. This does not add or enable a boot step.", MessageType.Info);
                 if (GUILayout.Button("Create audio setup")) Run(() => AudioProjectSettings.Create());
-                AudioSceneModule.Draw(null, null); DrawBootstrap(); return;
+                AudioSceneModule.Draw(null, null); return;
             }
             foreach (string issue in AudioValidator.ConfigurationIssues(settings.data)) {
                 EditorGUILayout.HelpBox(issue, MessageType.Error);
@@ -72,6 +64,7 @@ namespace RiseOn.Audio.Editor {
                     else EditorGUIUtility.PingObject(settings);
                 }
             }
+            RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(AudioSdk.Boot, "Enable AudioSdk.Boot before callers and MusicOverride; supply a volume snapshot first when automatic saving is off.");
             if (!drawn) { entryData = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(settings.data)); drawn = true; }
             bool applied = !Pending(settings);
             EditorGUILayout.HelpBox(Application.isPlaying ? "Runtime preview uses AudioSdk, the live pool, mute and music stack. Authoring edits take effect after Apply outside Play mode." : applied ? "Authoring matches the last Apply. Play and build also require compiled keys and valid dependencies." : "Unapplied authoring. Preview renames before regenerating typed keys.", applied ? MessageType.Info : MessageType.Warning);
@@ -137,7 +130,6 @@ namespace RiseOn.Audio.Editor {
                     foreach (string finding in audit) EditorGUILayout.LabelField(finding, EditorStyles.wordWrappedLabel);
                 }
             }
-            DrawBootstrap();
         }
 
         internal static void DrawCatalog(AudioProjectSettings settings, InspectorProperty root, bool music) {
