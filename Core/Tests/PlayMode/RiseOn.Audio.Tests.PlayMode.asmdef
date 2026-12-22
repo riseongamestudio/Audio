@@ -2,6 +2,7 @@
   "name": "RiseOn.Audio.Tests.PlayMode",
   "rootNamespace": "RiseOn.Audio.Tests.PlayMode",
   "references": [
+    "UniTask",
     "RiseOn.Audio",
     "RiseOn.Core.Pause",
     "RiseOn.Serialization",

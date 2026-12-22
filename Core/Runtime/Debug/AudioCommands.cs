@@ -15,8 +15,8 @@ namespace RiseOn.Audio {
         private static DebugResult Play([DebugParameter(Choices=nameof(Sounds))] int sound) {
             var result=AudioSdk.PlaySfx(AudioSdk.manager.config.sfx[sound].sound);
             sfx.RemoveAll(handle => !handle.IsActive);
-            if (result.Status is PlayStatus.Accepted) sfx.Add(result.Handle);
-            return DebugResult.Success(result.Status.ToString());
+            if (result.Code is PlayCode.Accepted) sfx.Add(result.Handle);
+            return DebugResult.Success(result.Code.ToString());
         }
         [DebugAction("Stop SFX resource", Category="Audio", Availability=nameof(Available))]
         private static DebugResult Stop([DebugParameter(Choices=nameof(Sounds))] int sound) { AudioSdk.StopSfx(AudioSdk.manager.config.sfx[sound].sound); return DebugResult.Success(); }

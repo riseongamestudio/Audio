@@ -1,10 +1,13 @@
 ﻿using System;
 namespace RiseOn.Audio {
-    public enum PlayStatus { Accepted, AlreadyPlaying, Cooldown, VoiceLimit, PendingLimit, Muted, ResourceFailed, NotConfigured }
+    public enum PlayCode { Accepted, AlreadyPlaying, Cooldown, VoiceLimit, PendingLimit, Muted, ResourceFailed, NotConfigured }
     public readonly struct PlayResult {
-        public PlayStatus Status { get; }
+        public PlayCode Code { get; }
+        /// <summary>The sound is playing: it started now or a loop of it already was.</summary>
+        public bool IsSuccess => Code is PlayCode.Accepted or PlayCode.AlreadyPlaying;
         public SfxHandle Handle { get; }
-        internal PlayResult(PlayStatus status, SfxHandle handle = default) { Status = status; Handle = handle; }
+        internal PlayResult(PlayCode code, SfxHandle handle = default) { Code = code; Handle = handle; }
+        public override string ToString() { return Code.ToString(); }
     }
     public readonly struct SfxHandle {
         private readonly long session;

@@ -30,14 +30,14 @@ namespace RiseOn.Audio.Editor {
         }
         internal static int Count => sessions.Count;
         internal static string LastStatus { get; private set; }
-        internal static PlayStatus Play(EditorWindow owner, Sfx sound) {
+        internal static PlayCode Play(EditorWindow owner, Sfx sound) {
             AudioValidator.Resource(sound.Resource, false);
             var configuration = AudioSdk.IsReady ? AudioSdk.manager.config : AudioProjectSettings.Find()?.data;
             var options = AudioValidation.Resolve(sound, configuration?.defaults ?? default);
             Stop(owner);
             var session = Create(owner); LastStatus = Application.isPlaying ? "Runtime preview" : "Edit mode preview";
-            if (Application.isPlaying) { var result = AudioSdk.PlaySfx(sound); session.sfx = result.Status is PlayStatus.Accepted ? result.Handle : default; LastStatus = "Runtime preview: " + result.Status; return result.Status; }
-            session.source.resource = sound.Resource; session.source.volume = options.gain; session.source.pitch = options.pitch; session.source.loop = sound.Resource is AudioClip && options.loop; session.source.Play(); return PlayStatus.Accepted;
+            if (Application.isPlaying) { var result = AudioSdk.PlaySfx(sound); session.sfx = result.Code is PlayCode.Accepted ? result.Handle : default; LastStatus = "Runtime preview: " + result.Code; return result.Code; }
+            session.source.resource = sound.Resource; session.source.volume = options.gain; session.source.pitch = options.pitch; session.source.loop = sound.Resource is AudioClip && options.loop; session.source.Play(); return PlayCode.Accepted;
         }
         internal static void Play(EditorWindow owner, Music sound) {
             AudioValidator.Resource(sound.Resource, true); AudioValidation.Gain(sound.Overrides.Gain.GetValueOrDefault(1)); Stop(owner);

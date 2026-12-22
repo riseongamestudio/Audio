@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 using System.Threading.Tasks;
 using LitMotion;
 using RiseOn.Core.Pause;
@@ -27,7 +28,7 @@ namespace RiseOn.Audio {
             internal int canceled;
             internal CancellationToken token;
             internal CancellationTokenRegistration registration;
-            internal TaskCompletionSource<PlayResult> completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            internal UniTaskCompletionSource<PlayResult> completion = new();
         }
         private sealed class MusicEntryState { internal long id; internal Music sound; }
         internal AudioConfiguration config;
@@ -37,6 +38,7 @@ namespace RiseOn.Audio {
         private AudioSettings settings;
         private readonly List<Voice> voices = new();
         private readonly List<Pending> pending = new();
+        private readonly List<Pending> visited = new();
         private readonly List<MusicEntryState> stack = new();
         private ConditionalWeakTable<AudioResource, LastStart> cooldown = new();
         // LitMotion retains registered storage; reuse one dispatcher across boot attempts.
@@ -116,14 +118,14 @@ namespace RiseOn.Audio {
 #endif
         internal PlayResult Play(Sfx sound, SfxOptions options) {
             CheckThread(); var resolved = Resolve(sound, options); var resource = sound.Resource;
-            if (resource is AudioClip { loadState: AudioDataLoadState.Failed }) return new(PlayStatus.ResourceFailed);
-            if (!resolved.loop && Muted("Sfx")) return new(PlayStatus.Muted);
+            if (resource is AudioClip { loadState: AudioDataLoadState.Failed }) return new(PlayCode.ResourceFailed);
+            if (!resolved.loop && Muted("Sfx")) return new(PlayCode.Muted);
             for (var i = 0; i < voices.Count; i++) {
                 var active = voices[i];
-                if (resolved.loop && active.active && active.loop && active.source.resource == resource) return new(PlayStatus.AlreadyPlaying, new(session, i, active.generation));
+                if (resolved.loop && active.active && active.loop && active.source.resource == resource) return new(PlayCode.AlreadyPlaying, new(session, i, active.generation));
             }
             double now = Time.realtimeSinceStartupAsDouble;
-            if (cooldown.TryGetValue(resource, out var previous) && now - previous.time < resolved.cooldown) { ++Cooldowns; return new(PlayStatus.Cooldown); }
+            if (cooldown.TryGetValue(resource, out var previous) && now - previous.time < resolved.cooldown) { ++Cooldowns; return new(PlayCode.Cooldown); }
             Reclaim();
             int index = voices.FindIndex(voice => !voice.active);
             if (index < 0 && voices.Count < config.maximum) { index = voices.Count; voices.Add(CreateVoice("SFX " + index, "Sfx")); }
@@ -132,7 +134,7 @@ namespace RiseOn.Audio {
                 for (var i = 0; i < voices.Count; i++) if (!voices[i].loop && voices[i].order < oldest) { oldest = voices[i].order; index = i; }
                 if (index >= 0) { Clear(voices[index], "Sfx"); ++Steals; }
             }
-            if (index < 0) { ++Drops; return new(PlayStatus.VoiceLimit); }
+            if (index < 0) { ++Drops; return new(PlayCode.VoiceLimit); }
             var selected = voices[index]; ValidateVoice(selected, "Sfx"); ResetSource(selected, "Sfx");
             ++selected.generation; selected.active = true; selected.loop = resolved.loop;
             selected.order = ++startSequence; selected.source.resource = resource;
@@ -140,7 +142,7 @@ namespace RiseOn.Audio {
             selected.source.loop = resource is AudioClip && resolved.loop;
             Begin(selected);
             cooldown.GetValue(resource, _ => new LastStart()).time = now;
-            return new(PlayStatus.Accepted, new(session, index, selected.generation));
+            return new(PlayCode.Accepted, new(session, index, selected.generation));
         }
         private void Begin(Voice voice) {
             voice.queued = paused; voice.frame = Time.frameCount; voice.dsp = UnityEngine.AudioSettings.dspTime;
@@ -161,7 +163,10 @@ namespace RiseOn.Audio {
         internal void StopResource(AudioResource resource) {
             CheckThread(); AudioValidation.Resource(resource);
             foreach (var voice in voices) if (voice.active && voice.source.resource == resource) Clear(voice, "Sfx");
-            for (int i = pending.Count - 1; i >= 0; i--) if (pending[i].sound.Resource == resource) FinishPending(i, true);
+            foreach (var item in pending.ToArray()) {
+                var index = pending.IndexOf(item);
+                if (index >= 0 && item.sound.Resource == resource) FinishPending(index, true);
+            }
         }
         private void Clear(Voice voice, string lane) { ++voice.generation; ResetSource(voice, lane); }
         private void Reclaim() {
@@ -179,11 +184,11 @@ namespace RiseOn.Audio {
                 Clear(voice, "Sfx");
             }
         }
-        internal Task<PlayResult> Delay(Sfx sound, float seconds, CancellationToken token, SfxOptions options) {
+        internal UniTask<PlayResult> Delay(Sfx sound, float seconds, CancellationToken token, SfxOptions options) {
             CheckThread(); _ = Resolve(sound, options); AudioValidation.Seconds(seconds);
             if (!token.CanBeCanceled) throw new ArgumentException("A cancellable owner lifetime is required.", nameof(token));
-            if (token.IsCancellationRequested) return Task.FromCanceled<PlayResult>(token);
-            if (pending.Count >= config.maximum) return Task.FromResult(new PlayResult(PlayStatus.PendingLimit));
+            if (token.IsCancellationRequested) return UniTask.FromCanceled<PlayResult>(token);
+            if (pending.Count >= config.maximum) return UniTask.FromResult(new PlayResult(PlayCode.PendingLimit));
             var item = new Pending { sound = sound, options = options, remaining = seconds, token = token };
             item.registration = token.Register(() => Interlocked.Exchange(ref item.canceled, 1));
             pending.Add(item); return item.completion.Task;
@@ -206,12 +211,15 @@ namespace RiseOn.Audio {
         }
         internal void Tick(float delta) {
             // Cancellation callbacks only set an atomic flag; all Unity operations stay here.
-            for (var i = 0; i < pending.Count;) {
-                var item = pending[i];
-                if (Volatile.Read(ref item.canceled) is not 0) { FinishPending(i, true); continue; }
+            // A finished wait resumes its caller at once, which may add or stop delays: walk the ones present now.
+            visited.Clear(); visited.AddRange(pending);
+            for (var i = 0; i < visited.Count; i++) {
+                var item = visited[i];
+                var index = pending.IndexOf(item);
+                if (index < 0) continue;
+                if (Volatile.Read(ref item.canceled) is not 0) { FinishPending(index, true); continue; }
                 if (!paused) item.remaining -= delta;
-                if (!paused && item.remaining <= 0) { FinishPending(i, false); continue; }
-                ++i;
+                if (!paused && item.remaining <= 0) FinishPending(index, false);
             }
             if (paused) return;
             fades.Update(delta); Reclaim();

@@ -5,6 +5,7 @@ using System;
 using System.Collections;
 using System.Reflection;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using Object = UnityEngine.Object;
 using System.Linq;
 using NUnit.Framework;
@@ -55,9 +56,9 @@ namespace RiseOn.Audio.Scene.Tests {
             var options = new SceneOptions { Transition = effect };
 
             // Scene can finish before Audio is ready; the sticky Audio subscription must catch up.
-            var load = SceneSdk.Load(new SceneId(home.sceneGuid), options);
+            var load = SceneSdk.LoadAsync(new SceneId(home.sceneGuid), options).AsTask();
             while (!load.IsCompleted) yield return null;
-            Assert.That(load.Result.Outcome, Is.EqualTo(SceneOutcome.AlreadyCurrent), load.Result.Reason);
+            Assert.That(load.Result.Code, Is.EqualTo(SceneCode.AlreadyCurrent), load.Result.ToString());
             using var boot = new BootHarness(null, AudioSdk.Boot);
             boot.Start();
             double until = Time.realtimeSinceStartupAsDouble + 10;
@@ -69,9 +70,9 @@ namespace RiseOn.Audio.Scene.Tests {
             Assert.That(observer, Is.Not.Null);
 
             var top = AudioSdk.PushMusic(extra.music);
-            load = SceneSdk.Load(new SceneId(game.sceneGuid), options);
+            load = SceneSdk.LoadAsync(new SceneId(game.sceneGuid), options).AsTask();
             while (!load.IsCompleted) yield return null;
-            Assert.That(load.Result.Outcome, Is.EqualTo(SceneOutcome.Succeeded), load.Result.Reason);
+            Assert.That(load.Result.Code, Is.EqualTo(SceneCode.Succeeded), load.Result.ToString());
             yield return null;
             AssertPlaying(extra.music.Resource);
             top.Dispose(); yield return null;
@@ -79,26 +80,26 @@ namespace RiseOn.Audio.Scene.Tests {
 
             var background = Sources().Single(source => source.resource == game.music.Resource);
             int position = background.timeSamples;
-            var additive = SceneSdk.LoadAdditive(new SceneId(extra.sceneGuid), options);
+            var additive = SceneSdk.LoadAdditiveAsync(new SceneId(extra.sceneGuid), options).AsTask();
             while (!additive.IsCompleted) yield return null;
-            Assert.That(additive.Result.Outcome, Is.EqualTo(SceneOutcome.Succeeded), additive.Result.Reason);
+            Assert.That(additive.Result.Code, Is.EqualTo(SceneCode.Succeeded), additive.Result.ToString());
             yield return null;
             Assert.That(SceneSdk.Current.Id, Is.EqualTo(new SceneId(game.sceneGuid)));
             AssertPlaying(game.music.Resource);
             Assert.That(background.timeSamples, Is.GreaterThanOrEqualTo(position));
-            var unload = SceneSdk.Unload(additive.Result.Handle, options);
+            var unload = SceneSdk.UnloadAsync(additive.Result.Value, options).AsTask();
             while (!unload.IsCompleted) yield return null;
-            Assert.That(unload.Result.Outcome, Is.EqualTo(SceneOutcome.Succeeded), unload.Result.Reason);
+            Assert.That(unload.Result.Code, Is.EqualTo(SceneCode.Succeeded), unload.Result.ToString());
             AssertPlaying(game.music.Resource);
 
             // An unlisted ID restores Audio's configured default, including None.
             var fallback = new SceneId(UnityEditor.AssetDatabase.AssetPathToGUID("Assets/AudioSceneAcceptance/Fallback.unity"));
-            load = SceneSdk.Load(fallback, options);
+            load = SceneSdk.LoadAsync(fallback, options).AsTask();
             while (!load.IsCompleted) yield return null;
-            Assert.That(load.Result.Outcome, Is.EqualTo(SceneOutcome.Succeeded), load.Result.Reason);
+            Assert.That(load.Result.Code, Is.EqualTo(SceneCode.Succeeded), load.Result.ToString());
             yield return null;
             AssertPlaying(Resources.Load<AudioClip>("AudioSceneTests/Default"));
-            load = SceneSdk.Load(new SceneId(home.sceneGuid), options);
+            load = SceneSdk.LoadAsync(new SceneId(home.sceneGuid), options).AsTask();
             while (!load.IsCompleted) yield return null;
             yield return null;
             AssertPlaying(home.music.Resource);
@@ -112,7 +113,7 @@ namespace RiseOn.Audio.Scene.Tests {
             }
             owner.SetActive(true); AssertPlaying(extra.music.Resource);
             Object.DontDestroyOnLoad(owner);
-            load = SceneSdk.Load(new SceneId(game.sceneGuid), options);
+            load = SceneSdk.LoadAsync(new SceneId(game.sceneGuid), options).AsTask();
             while (!load.IsCompleted) yield return null;
             yield return null;
             AssertPlaying(extra.music.Resource);
@@ -127,15 +128,15 @@ namespace RiseOn.Audio.Scene.Tests {
             while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) { boot.Tick(); yield return null; }
             Assert.That(AudioSdk.IsReady, Is.True);
             AssertPlaying(Resources.Load<AudioClip>("AudioSceneTests/Default"));
-            var adopted = SceneSdk.Load(new SceneId(home.sceneGuid));
-            Assert.That(adopted.Result.Outcome, Is.EqualTo(SceneOutcome.AlreadyCurrent));
+            var adopted = SceneSdk.LoadAsync(new SceneId(home.sceneGuid)).AsTask();
+            Assert.That(adopted.Result.Code, Is.EqualTo(SceneCode.AlreadyCurrent));
             yield return null; AssertPlaying(home.music.Resource);
             var source = Sources().Single(item => item.resource == home.music.Resource);
             int before = source.timeSamples;
             var prefab = new GameObject("Reload transition").AddComponent<InstantSceneTransition>(); Object.DontDestroyOnLoad(prefab.gameObject);
-            var reload = SceneSdk.Reload(new SceneOptions { Transition = prefab });
+            var reload = SceneSdk.ReloadAsync(new SceneOptions { Transition = prefab }).AsTask();
             while (!reload.IsCompleted) yield return null;
-            Assert.That(reload.Result.Outcome, Is.EqualTo(SceneOutcome.Succeeded), reload.Result.Reason);
+            Assert.That(reload.Result.Code, Is.EqualTo(SceneCode.Succeeded), reload.Result.ToString());
             yield return null; AssertPlaying(home.music.Resource);
             Assert.That(source.timeSamples, Is.GreaterThanOrEqualTo(before));
         }
@@ -147,16 +148,16 @@ namespace RiseOn.Audio.Scene.Tests {
             string previous = key.stringValue; key.stringValue = ""; serialized.ApplyModifiedPropertiesWithoutUndo();
             try {
                 var home = AudioSettings.Load().data.sceneMusic[0];
-                Assert.That(SceneSdk.Load(new SceneId(home.sceneGuid)).Result.Outcome, Is.EqualTo(SceneOutcome.AlreadyCurrent));
+                Assert.That(SceneSdk.LoadAsync(new SceneId(home.sceneGuid)).AsTask().Result.Code, Is.EqualTo(SceneCode.AlreadyCurrent));
                 using var boot = new BootHarness(null, AudioSdk.Boot); boot.Start();
                 double deadline = Time.realtimeSinceStartupAsDouble + 10;
                 while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) { boot.Tick(); yield return null; }
                 Assert.That(AudioSdk.IsReady, Is.True); yield return null; AssertPlaying(home.music.Resource);
                 var prefab = new GameObject("None transition").AddComponent<InstantSceneTransition>(); Object.DontDestroyOnLoad(prefab.gameObject);
                 var fallback = new SceneId(UnityEditor.AssetDatabase.AssetPathToGUID("Assets/AudioSceneAcceptance/Fallback.unity"));
-                var load = SceneSdk.Load(fallback, new SceneOptions { Transition = prefab });
+                var load = SceneSdk.LoadAsync(fallback, new SceneOptions { Transition = prefab }).AsTask();
                 while (!load.IsCompleted) yield return null;
-                Assert.That(load.Result.Outcome, Is.EqualTo(SceneOutcome.Succeeded), load.Result.Reason);
+                Assert.That(load.Result.Code, Is.EqualTo(SceneCode.Succeeded), load.Result.ToString());
                 yield return null; Assert.That(Sources().All(source => source.resource == null), Is.True);
             } finally { serialized.Update(); key.stringValue = previous; serialized.ApplyModifiedPropertiesWithoutUndo(); }
         }
@@ -164,7 +165,7 @@ namespace RiseOn.Audio.Scene.Tests {
         [UnityTest, Timeout(60000)] public IEnumerator LeavingSettingsPageReleasesOnlyItsRuntimePreview() {
             var table = AudioSettings.Load().data.sceneMusic;
             var home = table[0]; var game = table[1]; var extra = table[2];
-            SceneSdk.Load(new SceneId(home.sceneGuid));
+            SceneSdk.LoadAsync(new SceneId(home.sceneGuid)).Forget();
             using var boot = new BootHarness(null, AudioSdk.Boot); boot.Start();
             double deadline = Time.realtimeSinceStartupAsDouble + 10;
             while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) { boot.Tick(); yield return null; }

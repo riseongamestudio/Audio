@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 - **Breaking:** the Audio Key Migration menus are removed.
+- **Breaking:** `PlayStatus` -> `PlayCode` and `PlayResult.Status` -> `Code`; `IsSuccess` is true for Accepted and AlreadyPlaying.
+- **Breaking:** `Task<PlayResult> PlaySfxDelayed(sound, seconds, lifetime, options)` -> `UniTask<PlayResult> PlaySfxDelayedAsync(sound, seconds, options, token)`; the token moved last.
 - The link to Bootstrap is the shared one, in the same place on every settings page.
 
 ## [5.0.13] - 2026-12-20

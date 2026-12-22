@@ -1,4 +1,5 @@
 ﻿#pragma warning disable AUD001 // The fixture inspects engine state to verify Audio ownership.
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections;
 using System.Linq;
@@ -61,7 +62,7 @@ namespace RiseOn.Audio.Tests {
             var window=ScriptableObject.CreateInstance<AudioPreviewTestWindow>();
             try {
                 var status=RiseOn.Audio.Editor.AudioPreview.Play(window,new Sfx(first,new SfxOptions{Loop=true}));
-                Assert.That(status,Is.EqualTo(PlayStatus.AlreadyPlaying));
+                Assert.That(status,Is.EqualTo(PlayCode.AlreadyPlaying));
                 RiseOn.Audio.Editor.AudioPreview.Stop(window);Assert.That(manager.Active,Is.EqualTo(1));
                 gameLoop.Stop();Assert.That(manager.Active,Is.Zero);
             }finally{RiseOn.Audio.Editor.AudioPreview.Stop(window);UnityEngine.Object.DestroyImmediate(window);}
@@ -103,14 +104,14 @@ namespace RiseOn.Audio.Tests {
             manager.config.defaults = new SfxOptions { Loop = true };
             Assert.That(Assert.Throws<ArgumentException>(() => AudioSdk.PlaySfx(sound)).Message, Does.Contain("effective Loop=false"));
             manager.config.defaults = new SfxOptions { Loop = false };
-            var result = AudioSdk.PlaySfx(sound); Assert.That(result.Status, Is.EqualTo(PlayStatus.Accepted)); result.Handle.Stop();
+            var result = AudioSdk.PlaySfx(sound); Assert.That(result.Code, Is.EqualTo(PlayCode.Accepted)); result.Handle.Stop();
             Assert.That(Assert.Throws<ArgumentException>(() => AudioSdk.PlaySfx(new Sfx(manual, new SfxOptions { Loop = false }))).Message, Does.Contain("Loop override"));
         }
         [UnityTest] public IEnumerator NativeArcResourcesKeepOwnershipAcrossPauseAndUseTheirOwnLooping() {
             var manual=Resources.Load<AudioResource>("AudioTests/Manual");var playlist=Resources.Load<AudioResource>("AudioTests/Playlist");
             Assert.That(manual,Is.Not.Null,"Run AudioTestSetup.Prepare in the isolated project.");Assert.That(playlist,Is.Not.Null);
-            var effect=AudioSdk.PlaySfx(manual,new SfxOptions{Cooldown=1f});Assert.That(effect.Status,Is.EqualTo(PlayStatus.Accepted));
-            Assert.That(AudioSdk.PlaySfx(manual,new SfxOptions{Cooldown=1f}).Status,Is.EqualTo(PlayStatus.Cooldown));
+            var effect=AudioSdk.PlaySfx(manual,new SfxOptions{Cooldown=1f});Assert.That(effect.Code,Is.EqualTo(PlayCode.Accepted));
+            Assert.That(AudioSdk.PlaySfx(manual,new SfxOptions{Cooldown=1f}).Code,Is.EqualTo(PlayCode.Cooldown));
             Assert.Throws<ArgumentException>(()=>AudioSdk.PlaySfx(manual,new SfxOptions{Loop=false}));
             var pause=IAudioPauseHandler.Pause();var song=AudioSdk.PushMusic(playlist);
             try {
@@ -119,7 +120,7 @@ namespace RiseOn.Audio.Tests {
                 Assert.That(sources.Where(source=>source.resource).All(source=>!source.loop&&!source.isPlaying),Is.True);
                 pause.Dispose();manager.Tick(0.2f);Assert.That(sources.Any(source=>source.resource==playlist),Is.True);
                 effect.Handle.Stop();song.Dispose();manager.Tick(1.1f);Assert.That(sources.All(source=>source.resource==null),Is.True);
-                var natural=AudioSdk.PlaySfx(manual,new SfxOptions{Cooldown=0f});Assert.That(natural.Status,Is.EqualTo(PlayStatus.Accepted));
+                var natural=AudioSdk.PlaySfx(manual,new SfxOptions{Cooldown=0f});Assert.That(natural.Code,Is.EqualTo(PlayCode.Accepted));
                 double until=Time.realtimeSinceStartupAsDouble+3;
                 while(manager.Active>0&&Time.realtimeSinceStartupAsDouble<until)yield return null;
                 Assert.That(manager.Active,Is.Zero,"A Manual ARC one-shot must return its voice after the native clip finishes.");
@@ -128,14 +129,14 @@ namespace RiseOn.Audio.Tests {
 
 #if UNITY_EDITOR
         [UnityTest] public IEnumerator EditorToolbarPauseDoesNotAdvanceDelayOrReclaimAStartingVoice() {
-            using var lifetime=new CancellationTokenSource();var pending=AudioSdk.PlaySfxDelayed(second,0.2f,lifetime.Token);
+            using var lifetime=new CancellationTokenSource();var pending=AudioSdk.PlaySfxDelayedAsync(second,0.2f,lifetime.Token);
             var shortClip=AudioClip.Create("Editor pause voice",2205,1,44100,false);var voice=AudioSdk.PlaySfx(shortClip).Handle;
             double until=UnityEditor.EditorApplication.timeSinceStartup+0.25;
             UnityEditor.EditorApplication.CallbackFunction resume=null;
             resume=()=>{if(UnityEditor.EditorApplication.timeSinceStartup<until)return;UnityEditor.EditorApplication.update-=resume;UnityEditor.EditorApplication.isPaused=false;};
             try {
                 UnityEditor.EditorApplication.update+=resume;UnityEditor.EditorApplication.isPaused=true;yield return null;
-                Assert.That(pending.IsCompleted,Is.False);Assert.That(manager.Active,Is.EqualTo(1));
+                Assert.That(pending.Status.IsCompleted(),Is.False);Assert.That(manager.Active,Is.EqualTo(1));
             }finally{
                 UnityEditor.EditorApplication.update-=resume;UnityEditor.EditorApplication.isPaused=false;lifetime.Cancel();voice.Stop();UnityEngine.Object.Destroy(shortClip);
             }
@@ -143,8 +144,8 @@ namespace RiseOn.Audio.Tests {
 #endif
         [Test] public void PoolGrowsToCapDropsAndNeverShrinks() {
             Assert.That(manager.Created, Is.EqualTo(1));
-            for (var i = 0; i < 3; i++) Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.Accepted));
-            Assert.That(manager.Created, Is.EqualTo(3)); Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.VoiceLimit));
+            for (var i = 0; i < 3; i++) Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.Accepted));
+            Assert.That(manager.Created, Is.EqualTo(3)); Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.VoiceLimit));
             AudioSdk.StopSfx(first); Assert.That(manager.Active, Is.Zero); Assert.That(manager.Created, Is.EqualTo(3)); Assert.That(manager.GetComponentsInChildren<AudioSource>().Length, Is.EqualTo(5));
         }
         [Test] public void SilentLoopChangesInPlaceWithoutReplayingOrChangingOtherVoices() {
@@ -162,7 +163,7 @@ namespace RiseOn.Audio.Tests {
             Assert.That(neighbour.volume, Is.EqualTo(1f));
             Assert.That(neighbour.pitch, Is.EqualTo(1f));
             Assert.That(manager.Active, Is.EqualTo(2));
-            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Status, Is.EqualTo(PlayStatus.AlreadyPlaying));
+            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Code, Is.EqualTo(PlayCode.AlreadyPlaying));
             Assert.That(loop.SetGain(0), Is.True);
             Assert.That(loop.IsActive, Is.True);
             loop.Stop(); other.Stop();
@@ -189,25 +190,25 @@ namespace RiseOn.Audio.Tests {
         [Test] public void StealOldestProtectsLoopsAndInvalidatesVictim() {
             manager.config.overflow = OverflowPolicy.StealOldest;
             var loop = AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }); var victim = AudioSdk.PlaySfx(second).Handle; AudioSdk.PlaySfx(second);
-            Assert.That(AudioSdk.PlaySfx(second).Status, Is.EqualTo(PlayStatus.Accepted)); Assert.That(manager.Steals, Is.EqualTo(1));
+            Assert.That(AudioSdk.PlaySfx(second).Code, Is.EqualTo(PlayCode.Accepted)); Assert.That(manager.Steals, Is.EqualTo(1));
             victim.Stop(); Assert.That(manager.Active, Is.EqualTo(3));
-            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Status, Is.EqualTo(PlayStatus.AlreadyPlaying)); loop.Handle.Stop(); Assert.That(manager.Active, Is.EqualTo(2));
+            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Code, Is.EqualTo(PlayCode.AlreadyPlaying)); loop.Handle.Stop(); Assert.That(manager.Active, Is.EqualTo(2));
         }
         [Test] public void AllLoopVoicesRejectStealing() {
             manager.config.maximum = 2; manager.config.overflow = OverflowPolicy.StealOldest;
             AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }); AudioSdk.PlaySfx(second, new SfxOptions { Loop = true });
-            Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.VoiceLimit)); Assert.That(manager.Steals, Is.Zero);
+            Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.VoiceLimit)); Assert.That(manager.Steals, Is.Zero);
         }
         [Test] public void KeyAndResourceShareCooldownAndStopIdentity() {
             var key = new SfxKey("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"); manager.config.sfx.Add(new SfxEntry { guid = key.Guid, key = "Click", sound = new Sfx(first) });
-            Assert.That(AudioSdk.PlaySfx(key, new SfxOptions { Cooldown = 1f }).Status, Is.EqualTo(PlayStatus.Accepted));
-            Assert.That(AudioSdk.PlaySfx(new Sfx(first), new SfxOptions { Cooldown = 1f }).Status, Is.EqualTo(PlayStatus.Cooldown));
-            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Cooldown = 0f }).Status, Is.EqualTo(PlayStatus.Accepted));
+            Assert.That(AudioSdk.PlaySfx(key, new SfxOptions { Cooldown = 1f }).Code, Is.EqualTo(PlayCode.Accepted));
+            Assert.That(AudioSdk.PlaySfx(new Sfx(first), new SfxOptions { Cooldown = 1f }).Code, Is.EqualTo(PlayCode.Cooldown));
+            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Cooldown = 0f }).Code, Is.EqualTo(PlayCode.Accepted));
             AudioSdk.StopSfx(key); Assert.That(manager.Active, Is.Zero);
         }
         [Test] public void VolumeZeroDropsOneShotsButPreservesLoopsAndMusic() {
-            AudioSdk.SetVolume(AudioGroup.Master, 0); Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.Muted));
-            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Status, Is.EqualTo(PlayStatus.Accepted));
+            AudioSdk.SetVolume(AudioGroup.Master, 0); Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.Muted));
+            Assert.That(AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Code, Is.EqualTo(PlayCode.Accepted));
             using var music = AudioSdk.PushMusic(second); manager.Tick(0.2f);
             Assert.That(manager.GetComponentsInChildren<AudioSource>().Where(source => source.resource).All(source => source.mute), Is.True);
             AudioSdk.SetVolume(AudioGroup.Music, 0); AudioSdk.SetVolume(AudioGroup.Master, 1);
@@ -215,21 +216,21 @@ namespace RiseOn.Audio.Tests {
             Assert.That(manager.Active, Is.EqualTo(1));
         }
         [UnityTest] public IEnumerator PauseFreezesVoiceFadeAndDelayWhileStopStillWorks() {
-            using var token = new CancellationTokenSource(); var delayed = AudioSdk.PlaySfxDelayed(second, 0.15f, token.Token);
+            using var token = new CancellationTokenSource(); var delayed = AudioSdk.PlaySfxDelayedAsync(second, 0.15f, token.Token);
             var voice = AudioSdk.PlaySfx(first, new SfxOptions { Loop = true }).Handle; using var music = AudioSdk.PushMusic(second); manager.Tick(0.03f);
             var sources = manager.GetComponentsInChildren<AudioSource>(); var musicSource = sources.First(source => source.resource == second); float gain = musicSource.volume;
             bool savedListener = AudioListener.pause;
             var outer = IAudioPauseHandler.Pause(); var inner = IAudioPauseHandler.Pause();
             manager.Tick(2); yield return null;
-            Assert.That(delayed.IsCompleted, Is.False); Assert.That(musicSource.volume, Is.EqualTo(gain)); Assert.That(manager.Active, Is.EqualTo(1)); Assert.That(AudioListener.pause, Is.EqualTo(savedListener));
-            voice.Stop(); outer.Dispose(); manager.Tick(2); Assert.That(delayed.IsCompleted, Is.False); inner.Dispose(); inner.Dispose(); manager.Tick(0.2f);
-            yield return null; Assert.That(delayed.Result.Status, Is.EqualTo(PlayStatus.Accepted));
+            Assert.That(delayed.Status.IsCompleted(), Is.False); Assert.That(musicSource.volume, Is.EqualTo(gain)); Assert.That(manager.Active, Is.EqualTo(1)); Assert.That(AudioListener.pause, Is.EqualTo(savedListener));
+            voice.Stop(); outer.Dispose(); manager.Tick(2); Assert.That(delayed.Status.IsCompleted(), Is.False); inner.Dispose(); inner.Dispose(); manager.Tick(0.2f);
+            yield return null; Assert.That(delayed.GetAwaiter().GetResult().Code, Is.EqualTo(PlayCode.Accepted));
         }
 
         [UnityTest] public IEnumerator AStartingOneShotKeepsItsSlotAcrossALongerPause() {
             var clip=AudioClip.Create("Short starting voice",2205,1,44100,false);
             try {
-                var result=AudioSdk.PlaySfx(clip);Assert.That(result.Status,Is.EqualTo(PlayStatus.Accepted));
+                var result=AudioSdk.PlaySfx(clip);Assert.That(result.Code,Is.EqualTo(PlayCode.Accepted));
                 var pause=IAudioPauseHandler.Pause();
                 try { yield return new WaitForSecondsRealtime(0.15f);Assert.That(manager.Active,Is.EqualTo(1)); }
                 finally { pause.Dispose(); }
@@ -237,20 +238,20 @@ namespace RiseOn.Audio.Tests {
             }finally{UnityEngine.Object.Destroy(clip);}
         }
         [Test] public void PauseAdmissionQueuesVoicesUntilLastRelease() {
-            using var pause = IAudioPauseHandler.Pause(); var play = AudioSdk.PlaySfx(first); Assert.That(play.Status, Is.EqualTo(PlayStatus.Accepted));
+            using var pause = IAudioPauseHandler.Pause(); var play = AudioSdk.PlaySfx(first); Assert.That(play.Code, Is.EqualTo(PlayCode.Accepted));
             Assert.That(manager.GetComponentsInChildren<AudioSource>().Where(source => source.resource == first).All(source => !source.isPlaying), Is.True); play.Handle.Stop(); Assert.That(manager.Active, Is.Zero);
         }
         [UnityTest] public IEnumerator HundredDelaysCancelAndReleaseWhilePaused() {
             using var pause = IAudioPauseHandler.Pause(); using var token = new CancellationTokenSource();
-            var tasks = Enumerable.Range(0, 100).Select(_ => AudioSdk.PlaySfxDelayed(first, 30, token.Token)).ToArray();
-            Assert.That(manager.PendingCount, Is.EqualTo(3)); Assert.That(tasks.Count(task => task.IsCompleted && task.Result.Status is PlayStatus.PendingLimit), Is.EqualTo(97));
+            var tasks = Enumerable.Range(0, 100).Select(_ => AudioSdk.PlaySfxDelayedAsync(first, 30, token.Token)).ToArray();
+            Assert.That(manager.PendingCount, Is.EqualTo(3)); Assert.That(tasks.Count(task => task.Status.IsCompletedSuccessfully() && task.GetAwaiter().GetResult().Code is PlayCode.PendingLimit), Is.EqualTo(97));
             var cancel = Task.Run(() => token.Cancel()); while (!cancel.IsCompleted) yield return null; manager.Tick(0);
-            Assert.That(manager.PendingCount, Is.Zero); Assert.That(tasks.Take(3).All(task => task.IsCanceled), Is.True); Assert.That(manager.Active, Is.Zero);
+            Assert.That(manager.PendingCount, Is.Zero); Assert.That(tasks.Take(3).All(task => task.Status == UniTaskStatus.Canceled), Is.True); Assert.That(manager.Active, Is.Zero);
         }
         [Test] public void StopResourceCancelsPendingAndTokenAfterAdmissionDoesNotStopVoice() {
-            using var lifetime = new CancellationTokenSource(); var task = AudioSdk.PlaySfxDelayed(first, 2, lifetime.Token); AudioSdk.StopSfx(first); Assert.That(task.IsCanceled); Assert.That(manager.PendingCount, Is.Zero);
-            var admitted = AudioSdk.PlaySfxDelayed(second, 0, lifetime.Token); manager.Tick(0); Assert.That(admitted.Result.Status, Is.EqualTo(PlayStatus.Accepted)); lifetime.Cancel(); manager.Tick(0); Assert.That(manager.Active, Is.EqualTo(1));
-            Assert.Throws<ArgumentException>(() => AudioSdk.PlaySfxDelayed(first, 1, default));
+            using var lifetime = new CancellationTokenSource(); var task = AudioSdk.PlaySfxDelayedAsync(first, 2, lifetime.Token); AudioSdk.StopSfx(first); Assert.That(task.Status == UniTaskStatus.Canceled); Assert.That(manager.PendingCount, Is.Zero);
+            var admitted = AudioSdk.PlaySfxDelayedAsync(second, 0, lifetime.Token); manager.Tick(0); Assert.That(admitted.GetAwaiter().GetResult().Code, Is.EqualTo(PlayCode.Accepted)); lifetime.Cancel(); manager.Tick(0); Assert.That(manager.Active, Is.EqualTo(1));
+            Assert.Throws<ArgumentException>(() => AudioSdk.PlaySfxDelayedAsync(first, 1, default));
         }
         [Test] public void MusicPushPopRestartsOnlyWhenTopChangesAndUsesTwoSources() {
             var a = AudioSdk.PushMusic(first); manager.Tick(0.2f); var b = AudioSdk.PushMusic(second); manager.Tick(0.03f);
@@ -303,8 +304,8 @@ namespace RiseOn.Audio.Tests {
             yield return UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(upper);Assert.That(manager.MusicCount,Is.Zero);
         }
         [Test] public void ShutdownCancelsPendingAndInvalidatesOldSessionHandles() {
-            using var lifetime = new CancellationTokenSource(); var delayed = AudioSdk.PlaySfxDelayed(first, 30, lifetime.Token); var voice = AudioSdk.PlaySfx(first).Handle; var music = AudioSdk.PushMusic(second);
-            AudioSdk.Shutdown(); Assert.That(delayed.IsCanceled); Assert.That(AudioSdk.IsReady, Is.False); Assert.DoesNotThrow(() => voice.Stop()); Assert.DoesNotThrow(() => music.Dispose()); Assert.Throws<InvalidOperationException>(() => AudioSdk.PlaySfx(first));
+            using var lifetime = new CancellationTokenSource(); var delayed = AudioSdk.PlaySfxDelayedAsync(first, 30, lifetime.Token); var voice = AudioSdk.PlaySfx(first).Handle; var music = AudioSdk.PushMusic(second);
+            AudioSdk.Shutdown(); Assert.That(delayed.Status == UniTaskStatus.Canceled); Assert.That(AudioSdk.IsReady, Is.False); Assert.DoesNotThrow(() => voice.Stop()); Assert.DoesNotThrow(() => music.Dispose()); Assert.Throws<InvalidOperationException>(() => AudioSdk.PlaySfx(first));
         }
 
         [UnityTest] public IEnumerator BootLoadsZeroVolumeBeforeAcceptingTheFirstSound() {
@@ -314,7 +315,7 @@ namespace RiseOn.Audio.Tests {
             using var harness=new BootHarness(null,AudioSdk.Boot);harness.Start();
             for(int frame=0;frame<60&&!harness.Completed.IsCompleted;frame++){harness.Tick();yield return null;}
             Assert.That(harness.Completed.IsCompleted,Is.True,string.Join(";",harness.Snapshot.Errors));
-            Assert.That(AudioSdk.GetVolume(AudioGroup.Master),Is.Zero);Assert.That(AudioSdk.PlaySfx(first).Status,Is.EqualTo(PlayStatus.Muted));
+            Assert.That(AudioSdk.GetVolume(AudioGroup.Master),Is.Zero);Assert.That(AudioSdk.PlaySfx(first).Code,Is.EqualTo(PlayCode.Muted));
         }
         [Test] public void DisabledPersistenceRequiresAnInitialSnapshotAndDoesNotReadPrefs() {
             manager.Shutdown();UnityEngine.Object.DestroyImmediate(manager.gameObject);
@@ -329,8 +330,8 @@ namespace RiseOn.Audio.Tests {
             try {
                 float heard = -1; using var volumes = AudioSdk.ObserveSettings(value => heard = value.Sfx);
                 Assert.That(AudioSdk.IsReady, Is.False);
-                Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.NotConfigured));
-                Assert.That(AudioSdk.PlaySfxDelayed(first, 1, CancellationToken.None).Result.Status, Is.EqualTo(PlayStatus.NotConfigured));
+                Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.NotConfigured));
+                Assert.That(AudioSdk.PlaySfxDelayedAsync(first, 1, CancellationToken.None).GetAwaiter().GetResult().Code, Is.EqualTo(PlayCode.NotConfigured));
                 Assert.DoesNotThrow(() => { AudioSdk.StopSfx(first); AudioSdk.PushMusic(first).Dispose(); AudioSdk.SetMusicPitch(1); AudioSdk.SaveSettings(); });
                 AudioSdk.SetVolume(AudioGroup.Sfx, 0.25f);
                 Assert.That(AudioSdk.GetVolume(AudioGroup.Sfx), Is.EqualTo(0.25f)); Assert.That(heard, Is.EqualTo(0.25f));
@@ -341,7 +342,7 @@ namespace RiseOn.Audio.Tests {
             int notifications = 0; using var ready = AudioSdk.ObserveReady(() => ++notifications);
             harness.Start(); for (int frame = 0; frame < 90 && !harness.Completed.IsCompleted; frame++) { harness.Tick(); yield return null; }
             Assert.That(harness.Completed.IsCompleted, Is.True); Assert.That(AudioSdk.IsReady, Is.True); Assert.That(AudioSdk.manager.started, Is.True); Assert.That(notifications, Is.EqualTo(1));
-            Assert.That(AudioSdk.PlaySfx(first).Status, Is.EqualTo(PlayStatus.Accepted)); Assert.That(AudioSdk.manager.GetComponentsInChildren<AudioSource>().Where(source => source.resource).All(source => !source.isPlaying), Is.True);
+            Assert.That(AudioSdk.PlaySfx(first).Code, Is.EqualTo(PlayCode.Accepted)); Assert.That(AudioSdk.manager.GetComponentsInChildren<AudioSource>().Where(source => source.resource).All(source => !source.isPlaying), Is.True);
         }
     }
 }

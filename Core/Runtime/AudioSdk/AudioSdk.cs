@@ -1,7 +1,7 @@
 ﻿using System;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Audio;
 namespace RiseOn.Audio {
@@ -13,7 +13,7 @@ namespace RiseOn.Audio {
         internal static AudioManager manager;
         // Audio is installed without a usable setup: calls do nothing, volumes keep their last value.
         private static bool off;
-        private static PlayResult NotConfigured => new(PlayStatus.NotConfigured);
+        private static PlayResult NotConfigured => new(PlayCode.NotConfigured);
         public static AudioBootStep Boot { get; } = new();
         public static bool IsReady => manager && manager.ready;
         public static AudioSettingsSnapshot Settings => off ? initial ?? AudioSettingsSnapshot.Default : Current.snapshot;
@@ -21,9 +21,13 @@ namespace RiseOn.Audio {
         public static PlayResult PlaySfx(SfxKey key, SfxOptions options = default) { if (off) return NotConfigured; var state = Current; return state.Play(state.config.Resolve(key), options); }
         public static PlayResult PlaySfx(AudioResource resource, SfxOptions options = default) { return off ? NotConfigured : Current.Play(new Sfx(resource), options); }
         public static PlayResult PlaySfx(Sfx sound, SfxOptions options = default) { return off ? NotConfigured : Current.Play(sound, options); }
-        public static Task<PlayResult> PlaySfxDelayed(SfxKey key, float seconds, CancellationToken lifetime, SfxOptions options = default) { if (off) return Task.FromResult(NotConfigured); var state = Current; return state.Delay(state.config.Resolve(key), seconds, lifetime, options); }
-        public static Task<PlayResult> PlaySfxDelayed(AudioResource resource, float seconds, CancellationToken lifetime, SfxOptions options = default) { return off ? Task.FromResult(NotConfigured) : Current.Delay(new Sfx(resource), seconds, lifetime, options); }
-        public static Task<PlayResult> PlaySfxDelayed(Sfx sound, float seconds, CancellationToken lifetime, SfxOptions options = default) { return off ? Task.FromResult(NotConfigured) : Current.Delay(sound, seconds, lifetime, options); }
+        /// <summary>Plays after the delay. The token is the owner's lifetime and must be cancellable: canceling it drops the sound and throws OperationCanceledException.</summary>
+        public static UniTask<PlayResult> PlaySfxDelayedAsync(SfxKey key, float seconds, CancellationToken token) { return PlaySfxDelayedAsync(key, seconds, default, token); }
+        public static UniTask<PlayResult> PlaySfxDelayedAsync(SfxKey key, float seconds, SfxOptions options, CancellationToken token) { if (off) return UniTask.FromResult(NotConfigured); var state = Current; return state.Delay(state.config.Resolve(key), seconds, token, options); }
+        public static UniTask<PlayResult> PlaySfxDelayedAsync(AudioResource resource, float seconds, CancellationToken token) { return PlaySfxDelayedAsync(resource, seconds, default, token); }
+        public static UniTask<PlayResult> PlaySfxDelayedAsync(AudioResource resource, float seconds, SfxOptions options, CancellationToken token) { if (off) return UniTask.FromResult(NotConfigured); return Current.Delay(new Sfx(resource), seconds, token, options); }
+        public static UniTask<PlayResult> PlaySfxDelayedAsync(Sfx sound, float seconds, CancellationToken token) { return PlaySfxDelayedAsync(sound, seconds, default, token); }
+        public static UniTask<PlayResult> PlaySfxDelayedAsync(Sfx sound, float seconds, SfxOptions options, CancellationToken token) { if (off) return UniTask.FromResult(NotConfigured); return Current.Delay(sound, seconds, token, options); }
         public static void StopSfx(SfxKey key) { if (off) return; var state = Current; state.StopResource(state.config.Resolve(key).Resource); }
         public static void StopSfx(AudioResource resource) { if (off) return; Current.StopResource(resource); }
         public static void StopSfx(Sfx sound) { if (off) return; Current.StopResource(sound.Resource); }

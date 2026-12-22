@@ -2,6 +2,8 @@
   "name": "RiseOn.Audio.Scene.Tests.PlayMode",
   "rootNamespace": "RiseOn.Audio.Scene.Tests.PlayMode",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Audio.Scene",
     "RiseOn.Audio",
     "RiseOn.Scene.Core",
