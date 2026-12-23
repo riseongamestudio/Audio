@@ -1,5 +1,9 @@
 # Audio Core change log
 
+## [6.0.2] - 2026-12-23
+
+- Fixed: with Scene 5 installed, Audio Settings reported an unsupported Scene version, hid the scene music and offered to install Scene 4.
+
 ## [6.0.1] - 2026-12-23
 
 - Same package content as 6.0.0; the repository contract checks now match it.
