@@ -59,7 +59,7 @@ namespace RiseOn.Audio.Scene.Tests {
             var load = SceneSdk.LoadAsync(new SceneId(home.sceneGuid), options).AsTask();
             while (!load.IsCompleted) yield return null;
             Assert.That(load.Result.Code, Is.EqualTo(SceneCode.AlreadyCurrent), load.Result.ToString());
-            using var boot = new BootHarness(null, AudioSdk.Boot);
+            using var boot = new BootHarness(AudioSdk.Boot);
             boot.Start();
             double until = Time.realtimeSinceStartupAsDouble + 10;
             while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < until) { boot.Tick(); yield return null; }
@@ -123,7 +123,7 @@ namespace RiseOn.Audio.Scene.Tests {
 
         [UnityTest, Timeout(60000)] public IEnumerator AudioReadyBeforeSceneAdoptionUsesDefaultThenMapsAndReloadDoesNotRestart() {
             var table = AudioSettings.Load().data.sceneMusic; var home = table[0];
-            using var boot = new BootHarness(null, AudioSdk.Boot); boot.Start();
+            using var boot = new BootHarness(AudioSdk.Boot); boot.Start();
             double deadline = Time.realtimeSinceStartupAsDouble + 10;
             while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) { boot.Tick(); yield return null; }
             Assert.That(AudioSdk.IsReady, Is.True);
@@ -149,7 +149,7 @@ namespace RiseOn.Audio.Scene.Tests {
             try {
                 var home = AudioSettings.Load().data.sceneMusic[0];
                 Assert.That(SceneSdk.LoadAsync(new SceneId(home.sceneGuid)).AsTask().Result.Code, Is.EqualTo(SceneCode.AlreadyCurrent));
-                using var boot = new BootHarness(null, AudioSdk.Boot); boot.Start();
+                using var boot = new BootHarness(AudioSdk.Boot); boot.Start();
                 double deadline = Time.realtimeSinceStartupAsDouble + 10;
                 while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) { boot.Tick(); yield return null; }
                 Assert.That(AudioSdk.IsReady, Is.True); yield return null; AssertPlaying(home.music.Resource);
@@ -166,7 +166,7 @@ namespace RiseOn.Audio.Scene.Tests {
             var table = AudioSettings.Load().data.sceneMusic;
             var home = table[0]; var game = table[1]; var extra = table[2];
             SceneSdk.LoadAsync(new SceneId(home.sceneGuid)).Forget();
-            using var boot = new BootHarness(null, AudioSdk.Boot); boot.Start();
+            using var boot = new BootHarness(AudioSdk.Boot); boot.Start();
             double deadline = Time.realtimeSinceStartupAsDouble + 10;
             while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) { boot.Tick(); yield return null; }
             Assert.That(AudioSdk.IsReady, Is.True);
@@ -215,7 +215,7 @@ namespace RiseOn.Audio.Scene.Tests {
             var rows = runtime.data.sceneMusic;
             runtime.data.sceneMusic = new();
             try {
-                using var boot = new BootHarness(null, AudioSdk.Boot); boot.Start();
+                using var boot = new BootHarness(AudioSdk.Boot); boot.Start();
                 double deadline = Time.realtimeSinceStartupAsDouble + 10;
                 while (!boot.Completed.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline) { boot.Tick(); yield return null; }
                 Assert.That(AudioSdk.IsReady, Is.True);

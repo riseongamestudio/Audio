@@ -58,7 +58,7 @@ class OptionalModuleTests(unittest.TestCase):
                 self.assertCountEqual(assembly["defineConstraints"], expected)
                 self.assertEqual(assembly["versionDefines"], [{
                     "name": "com.riseon.scene", "define": "AUDIO_SUPPORT_SCENE",
-                    "expression": "[5.0.0,6.0.0)",
+                    "expression": "[6.0.0,7.0.0)",
                 }])
 
 

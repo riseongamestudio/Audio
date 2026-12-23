@@ -59,8 +59,8 @@ namespace RiseOn.Audio.Tests {
             settings.data.sceneMusic.Add(new SceneMusicEntry { sceneGuid = First, music = new Music(clip, new MusicOptions { Gain = gain }) });
             Assert.Throws<ArgumentOutOfRangeException>(() => SceneMusicEntry.Validate(settings.data.sceneMusic));
         }
-        [TestCase("4.0.1+build.1", false), TestCase("4.1.0-preview.1", false), TestCase("4.0.0-preview.1", false), TestCase("4.0.0", false), TestCase("4.9.99", false), TestCase("3.9.9", false), TestCase("5.0.0", true), TestCase("invalid", false)]
-        [TestCase("5.0.0-preview.1", false), TestCase("5.0.1+build.1", true), TestCase("5.1.0-preview.1", true), TestCase("5.99.99", true), TestCase("6.0.0", false), TestCase("6.0.0-preview.1", false), TestCase("05.0.0", false), TestCase("5.01.0", false), TestCase("5.0.0\n", false), TestCase("5.0.0\r\n", false)]
+        [TestCase("4.0.1+build.1", false), TestCase("4.1.0-preview.1", false), TestCase("4.0.0-preview.1", false), TestCase("4.0.0", false), TestCase("4.9.99", false), TestCase("3.9.9", false), TestCase("5.0.0", false), TestCase("5.99.99", false), TestCase("invalid", false)]
+        [TestCase("6.0.0-preview.1", false), TestCase("6.0.0", true), TestCase("6.0.1+build.1", true), TestCase("6.1.0-preview.1", true), TestCase("6.99.99", true), TestCase("7.0.0", false), TestCase("7.0.0-preview.1", false), TestCase("06.0.0", false), TestCase("6.01.0", false), TestCase("6.0.0\n", false), TestCase("6.0.0\r\n", false)]
         public void SupportedMajorMatchesModuleGate(string version, bool supported) {
             Assert.That(AudioSceneModule.Supports(version), Is.EqualTo(supported));
             Assert.That(AudioSceneModule.PackageIssue(version) == null, Is.EqualTo(supported));

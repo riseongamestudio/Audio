@@ -1,5 +1,10 @@
 # Audio Core change log
 
+## [7.0.0] - 2026-12-23
+
+- **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.
+- **Breaking:** scene music needs RiseOn.Scene 6.
+
 ## [6.0.2] - 2026-12-23
 
 - Fixed: with Scene 5 installed, Audio Settings reported an unsupported Scene version, hid the scene music and offered to install Scene 4.

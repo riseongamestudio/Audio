@@ -315,7 +315,7 @@ namespace RiseOn.Audio.Tests {
             var zero=AudioSettingsSnapshot.Default;zero.Master=0;
             PlayerPrefs.SetString(AudioManager.PrefsKey,JsonUtility.ToJson(zero));AudioSdk.Shutdown();
             // The old manager had no dirty edits, so its shutdown does not overwrite the fixture snapshot.
-            using var harness=new BootHarness(null,AudioSdk.Boot);harness.Start();
+            using var harness=new BootHarness(AudioSdk.Boot);harness.Start();
             for(int frame=0;frame<60&&!harness.Completed.IsCompleted;frame++){harness.Tick();yield return null;}
             Assert.That(harness.Completed.IsCompleted,Is.True,string.Join(";",harness.Snapshot.Errors));
             Assert.That(AudioSdk.GetVolume(AudioGroup.Master),Is.Zero);Assert.That(AudioSdk.PlaySfx(first).Code,Is.EqualTo(PlayCode.Muted));
@@ -342,7 +342,7 @@ namespace RiseOn.Audio.Tests {
             } finally { AudioSdk.Shutdown(); }
         }
         [UnityTest] public IEnumerator BootUsesRealStartAndReadsPauseBeforeAutoMusic() {
-            AudioSdk.Shutdown(); using var pause = IAudioPauseHandler.Pause(); using var harness = new BootHarness(null, AudioSdk.Boot);
+            AudioSdk.Shutdown(); using var pause = IAudioPauseHandler.Pause(); using var harness = new BootHarness(AudioSdk.Boot);
             int notifications = 0; Action counter = () => ++notifications; AudioSdk.ManagerReady += counter;
             harness.Start(); for (int frame = 0; frame < 90 && !harness.Completed.IsCompleted; frame++) { harness.Tick(); yield return null; }
             Assert.That(harness.Completed.IsCompleted, Is.True); Assert.That(AudioSdk.IsReady, Is.True); Assert.That(AudioSdk.manager.started, Is.True); Assert.That(notifications, Is.EqualTo(1));

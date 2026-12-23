@@ -84,7 +84,7 @@ def main():
         copy_source(source, destination)
         dependencies[name] = 'file:../LocalPackages/' + name
     if args.scene == 'with' and 'com.riseon.scene' not in dependencies:
-        dependencies['com.riseon.scene'] = '4.0.0'
+        dependencies['com.riseon.scene'] = '6.0.0'
     if args.debug == 'with' and 'com.riseon.debug' not in dependencies:
         dependencies['com.riseon.debug'] = '5.0.8'
     manifest = {'dependencies': dependencies,
