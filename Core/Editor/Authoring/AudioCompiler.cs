@@ -81,7 +81,7 @@ namespace RiseOn.Audio.Editor {
             if (!runtime) { runtime = ScriptableObject.CreateInstance<AudioSettings>(); AssetDatabase.CreateAsset(runtime, AudioProjectSettings.RuntimePath); Undo.RegisterCreatedObjectUndo(runtime, "Apply Audio settings"); }
             Undo.RecordObject(runtime, "Apply Audio settings"); runtime.data = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(settings.data)); runtime.fingerprint = fingerprint; EditorUtility.SetDirty(runtime); AssetDatabase.SaveAssetIfDirty(runtime);
             var bytes = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(output.Replace("\r\n", "\n").Replace("\n", "\r\n"))).ToArray();
-            if (!File.Exists(AudioProjectSettings.OutputPath) || !File.ReadAllBytes(AudioProjectSettings.OutputPath).SequenceEqual(bytes)) File.WriteAllBytes(AudioProjectSettings.OutputPath, bytes);
+            if (!GeneratedText.Matches(AudioProjectSettings.OutputPath, bytes)) File.WriteAllBytes(AudioProjectSettings.OutputPath, bytes);
             settings.Change("Apply Audio settings", () => {
                 settings.unresolvedRenames = usages; settings.previousKeyIdentities = retained;
                 settings.applied = JsonUtility.FromJson<AudioConfiguration>(JsonUtility.ToJson(settings.data)); settings.appliedNamespace = settings.data.codeNamespace; settings.outputHash = fingerprint;
@@ -109,7 +109,7 @@ namespace RiseOn.Audio.Editor {
             string hash = Hash(settings.data); var runtime = AssetDatabase.LoadAssetAtPath<AudioSettings>(AudioProjectSettings.RuntimePath);
             if (!runtime || hash != settings.outputHash || hash != runtime.fingerprint || Hash(runtime.data) != hash) throw new InvalidOperationException("Audio authoring has unapplied changes. Apply before Play/build.");
             string expected = AudioCode.Build(settings.data.codeNamespace, hash, settings.data.sfx.Select(entry => (entry.guid, entry.key)), settings.data.music.Select(entry => (entry.guid, entry.key)));
-            if (!File.Exists(AudioProjectSettings.OutputPath) || File.ReadAllText(AudioProjectSettings.OutputPath).Replace("\r\n", "\n") != expected) throw new InvalidOperationException("Generated Audio output is stale. Apply again.");
+            if (!GeneratedText.Matches(AudioProjectSettings.OutputPath, expected)) throw new InvalidOperationException("Generated Audio output is stale. Apply again.");
             foreach (string type in new[] { "SfxKeys", "MusicKeys" }) {
                 var compiled = OutputType(settings.data.codeNamespace, type).GetField("CatalogHash", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                 if (compiled?.GetRawConstantValue() as string != hash) throw new InvalidOperationException("Audio generated keys must finish compiling before Play/build.");

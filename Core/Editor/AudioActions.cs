@@ -227,7 +227,7 @@ namespace RiseOn.Audio.Editor {
         }
 
         static AudioProjectSettings RequireSettings() => AudioProjectSettings.Find() ?? throw new InvalidOperationException("Create Audio setup before validating or applying the Audio catalog.");
-        static bool FileMatches(string path, byte[] bytes) => File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(bytes);
+        static bool FileMatches(string path, byte[] bytes) => GeneratedText.Matches(path, bytes);
         static string ExistingHash(string path) => File.Exists(path) ? AudioSetupAction.Hash(path) : "";
         static FileChange Change(string path, byte[] bytes, string operation) => new(path, ExistingHash(path), Hash(bytes), operation);
         static string Hash(byte[] bytes) {
