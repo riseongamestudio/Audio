@@ -1,5 +1,9 @@
 # Audio Core change log
 
+## [7.0.1] - 2026-12-25
+
+- The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.
+
 ## [7.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.

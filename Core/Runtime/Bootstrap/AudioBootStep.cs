@@ -5,7 +5,7 @@ using RiseOn.Bootstrap;
 using UnityEngine;
 namespace RiseOn.Audio {
     public sealed class AudioBootStep : BootStep {
-        public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings { Options = new BootFailureOptions() }; settings.Stages.Add(new BootStageSettings("Initialize", "Preparing audio")); return settings; }
+        public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings { Options = new BootFailureOptions { Title = "Can't load the sound", Message = "Try again, or play without sound.", ContinueFromAttempt = 1 } }; settings.Stages.Add(new BootStageSettings("Initialize", "Preparing audio")); return settings; }
         public override bool CanRetry => true;
         public override void Declare(BootDeclaration declaration) { declaration.Stages<AudioStage>(); }
         public override async UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
